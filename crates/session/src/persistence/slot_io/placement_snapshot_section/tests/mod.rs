@@ -93,6 +93,7 @@ fn document() -> WorldDefinitionDocument {
             terrain_fitted: false,
             terrain_fit_height_offset_m: 0.0,
             terrain_fit_water_offset_m: None,
+            terrain_fit_max_tilt_degrees: 0.0,
             real_physics_water_impact: None,
             price_cents: 1250,
             upkeep_cents_per_month: 0,

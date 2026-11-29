@@ -9,6 +9,8 @@ use crate::placement::tests::create_object_placeable_definition_test_fixture;
 use openzt2_zoo_state::placement::object_placement_validation::calculate_authored_object_placement_eighth_turns;
 use openzt2_zoo_state::placement::object_placement_validation::calculate_object_placement_footprint_origin;
 use openzt2_zoo_state::placement::object_placement_validation::calculate_terrain_slope_permille;
+use openzt2_zoo_state::placement::object_placement_validation::lean_toward_terrain_normal;
+use openzt2_zoo_state::placement::object_placement_validation::object_placement_yaw;
 use openzt2_zoo_state::placement::object_placement_validation::snap_object_placement_transform_to_authored_grid;
 
 #[test]
@@ -120,7 +122,7 @@ fn placement_snap_uses_the_same_authored_origin_as_validation() {
 }
 
 #[test]
-fn authored_rotation_rejects_unsnapped_and_tilted_transforms() {
+fn authored_rotation_rejects_unsnapped_transforms_and_reads_through_a_terrain_lean() {
     let object_placeable_definition =
         &create_object_placeable_definition_test_fixture(PlacementConstraints::EMPTY);
 
@@ -134,10 +136,14 @@ fn authored_rotation_rejects_unsnapped_and_tilted_transforms() {
         calculate_authored_object_placement_eighth_turns(object_placeable_definition, &unsnapped),
         None
     );
-    let tilted = Transform::from_rotation(Quat::from_rotation_x(0.1));
+    // A terrain-fit lean swings about a horizontal axis after the yaw and
+    // keeps the placed turn.
+    let leaning = Transform::from_rotation(
+        Quat::from_axis_angle(Vec3::new(0.6, 0.0, 0.8), 0.7) * quarter.rotation,
+    );
     assert_eq!(
-        calculate_authored_object_placement_eighth_turns(object_placeable_definition, &tilted),
-        None
+        calculate_authored_object_placement_eighth_turns(object_placeable_definition, &leaning),
+        Some(2)
     );
 }
 
@@ -196,4 +202,24 @@ fn terrain_water_follows_the_authored_water_placement_and_maximum_depth() {
     assert_eq!(validity(&oak, Some(0.5)), refused);
     assert_ne!(validity(&cypress, Some(0.5)), refused);
     assert_eq!(validity(&cypress, Some(3.0)), refused);
+}
+
+#[test]
+fn a_lean_follows_the_slope_up_to_max_tilt_and_keeps_the_placed_yaw() {
+    let normal = Vec3::new(0.6, 0.5, -0.3).normalize();
+    for eighth in 0..8 {
+        let yaw = Quat::from_rotation_y(eighth as f32 * std::f32::consts::FRAC_PI_4);
+        for (max_tilt, expected_lean) in [
+            (0.0, 0.0),
+            (50_f32.to_radians(), 50_f32.to_radians()),
+            (90_f32.to_radians(), normal.angle_between(Vec3::Y)),
+        ] {
+            let rotation = lean_toward_terrain_normal(normal, max_tilt) * yaw;
+            let up = rotation * Vec3::Y;
+            assert!((up.angle_between(Vec3::Y) - expected_lean).abs() < 1e-4);
+            assert!(up.cross(normal).dot(Vec3::Y).abs() < 1e-4, "leans downhill");
+            let recovered = object_placement_yaw(rotation).expect("upright twist");
+            assert!(recovered.abs_diff_eq(yaw, 1e-5) || recovered.abs_diff_eq(-yaw, 1e-5));
+        }
+    }
 }
