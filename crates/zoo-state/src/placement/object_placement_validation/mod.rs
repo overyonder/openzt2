@@ -199,17 +199,36 @@ pub fn snap_object_placement_transform_to_authored_grid(
     Some(transform)
 }
 
+/// The turn about Y left once a terrain-fit lean is taken out.
+///
+/// A lean swings about a horizontal axis after the yaw, so the twist about Y
+/// is exactly the placed yaw and the footprint stays the same.
+#[must_use]
+pub fn object_placement_yaw(rotation: Quat) -> Option<Quat> {
+    let twist = Quat::from_xyzw(0.0, rotation.y, 0.0, rotation.w);
+    (rotation.is_finite() && twist.length_squared() > f32::EPSILON).then(|| twist.normalize())
+}
+
+/// Swing from upright toward the sampled terrain normal, up to `maxTilt`.
+///
+/// Applied after the placed yaw, so occupancy keeps its tiles.
+#[must_use]
+pub fn lean_toward_terrain_normal(normal: Vec3, max_tilt_radians: f32) -> Quat {
+    let axis = Vec3::Y.cross(normal);
+    if !axis.is_finite() || axis.length_squared() <= f32::EPSILON || max_tilt_radians <= 0.0 {
+        return Quat::IDENTITY;
+    }
+    Quat::from_axis_angle(
+        axis.normalize(),
+        normal.angle_between(Vec3::Y).min(max_tilt_radians),
+    )
+}
+
 pub fn calculate_authored_object_placement_eighth_turns(
     definition: &PlaceableDefinition,
     transform: &Transform,
 ) -> Option<u8> {
-    if !transform.rotation.is_finite() {
-        return None;
-    }
-    let (yaw, pitch, roll) = transform.rotation.to_euler(EulerRot::YXZ);
-    if pitch.abs() > ROTATION_EPSILON_RADIANS || roll.abs() > ROTATION_EPSILON_RADIANS {
-        return None;
-    }
+    let (yaw, _, _) = object_placement_yaw(transform.rotation)?.to_euler(EulerRot::YXZ);
     let degrees = yaw.to_degrees().rem_euclid(360.0);
     let increment = definition.rotation_increment_degrees;
     if increment != 0 {

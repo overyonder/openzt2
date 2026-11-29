@@ -358,6 +358,10 @@ pub struct WorldObjectDefinition {
     /// authors `floatOnWater`; `None` sinks to the ground under water.
     #[serde(default)]
     pub terrain_fit_water_offset_m: Option<f32>,
+    /// Authored ground-fit `maxTilt`: the most a fitted object leans with
+    /// the terrain slope, in degrees. Zero keeps it upright.
+    #[serde(default)]
+    pub terrain_fit_max_tilt_degrees: f32,
     #[serde(default)]
     pub real_physics_water_impact: Option<WorldObjectRealPhysicsWaterImpactDefinition>,
     pub price_cents: i64,

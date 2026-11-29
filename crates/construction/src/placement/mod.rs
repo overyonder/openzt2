@@ -45,6 +45,7 @@ use crate::placement::placed_object_footprint_occupancy_index_synchronization::h
 use crate::placement::placed_object_footprint_occupancy_index_synchronization::rebuild_placed_object_footprint_occupancy_index;
 use crate::placement::placed_object_footprint_occupancy_index_synchronization::synchronize_physics_moved_object_footprints_with_occupancy_index;
 use crate::placement::placed_object_removal_edit_preparation::prepare_placed_object_removal_edit;
+use crate::placement::placed_object_terrain_support_reconciliation::lean_placed_objects_with_the_terrain_slope;
 use crate::placement::placed_object_terrain_support_reconciliation::reconcile_static_placed_object_support_after_terrain_changes;
 use openzt2_zoo_state::placement::placement_occupancy_index::PlacedObjectFootprintOccupancyIndex;
 use openzt2_zoo_state::placement::placement_preview_types::ObjectPlacementCellCollectionScratch;
@@ -176,6 +177,7 @@ impl Plugin for ObjectPlacementPlugin {
                 FixedPostUpdate,
                 (
                     reconcile_static_placed_object_support_after_terrain_changes,
+                    lean_placed_objects_with_the_terrain_slope,
                     synchronize_physics_moved_object_footprints_with_occupancy_index,
                 )
                     .chain()

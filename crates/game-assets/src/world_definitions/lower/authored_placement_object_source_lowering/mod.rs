@@ -346,6 +346,21 @@ pub(super) fn bind_authored_placement_object(
                 .ok_or_else(|| BindError::record(record, "invalid waterOffset"))
         })
         .transpose()?;
+    // Parts of one object author their own `maxTilt`; the original leans the
+    // whole object, so the largest limit among its fit components applies.
+    let terrain_fit_max_tilt_degrees = std::iter::once(record)
+        .chain(prop_record.as_ref())
+        .flat_map(|source| {
+            ["BFGroundFitComponent", "BFMultiGroundFitComponent"]
+                .into_iter()
+                .flat_map(|name| authored_type_family_elements_named(source, name))
+        })
+        .filter_map(|fit| fit.attribute_named_any(&["maxTilt"]))
+        .map(|value| {
+            parse_blue_fang_source_numeric_lexeme(value)
+                .ok_or_else(|| BindError::record(record, "invalid maxTilt"))
+        })
+        .try_fold(0.0_f32, |max, value| value.map(|value| max.max(value)))?;
     let real_physics_water_impact = record
         .descendant_named("BFRealPhysicsComponent")
         .or_else(|| {
@@ -560,6 +575,7 @@ pub(super) fn bind_authored_placement_object(
         terrain_fitted,
         terrain_fit_height_offset_m,
         terrain_fit_water_offset_m,
+        terrain_fit_max_tilt_degrees,
         real_physics_water_impact,
         price_cents,
         upkeep_cents_per_month,
