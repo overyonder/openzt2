@@ -67,6 +67,7 @@ fn physics_navigation_faces_authored_forward_and_stays_stopped_after_arrival() {
         .is_some_and(|velocity| velocity.length_squared() < 1.0e-10));
     app.world_mut().entity_mut(agent).insert(DirectLocomotion {
         local_axes: Vec2::Y,
+        speed_scale: 1.0,
     });
     app.update();
     assert!(app

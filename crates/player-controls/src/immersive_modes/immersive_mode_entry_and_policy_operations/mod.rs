@@ -108,6 +108,7 @@ pub(crate) fn commit_validated_immersive_mode_entry<M: Component>(
             ControlledEntity { controller },
             DirectLocomotion {
                 local_axes: Vec2::ZERO,
+                speed_scale: 1.0,
             },
         ));
     }

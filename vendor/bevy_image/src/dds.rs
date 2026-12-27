@@ -61,6 +61,13 @@ pub fn dds_buffer_to_image(
         Err(error) => return Err(error),
     };
     if !supported_compressed_formats.supports(texture_format) {
+        // Android GLES never advertises TEXTURE_COMPRESSION_BC, and every
+        // texture in the retail game files is DXT1/DXT3/DXT5. Decoding the
+        // blocks on the CPU keeps those textures usable instead of dropping
+        // them.
+        if let Some(decoded) = software_decode_bc_texture(&dds, texture_format, is_srgb) {
+            return Ok(decoded);
+        }
         return Err(TextureError::UnsupportedTextureFormat(format!(
             "Format not supported by this GPU: {texture_format:?}",
         )));
@@ -146,6 +153,96 @@ pub fn dds_buffer_to_image(
     };
 
     Ok(image)
+}
+
+/// Decodes a block-compressed DDS texture to RGBA8 on the CPU.
+///
+/// Returns `None` for anything other than the BC1/BC2/BC3 formats, cubemaps,
+/// volume textures and array textures, which keep their existing GPU path.
+#[cfg(feature = "dds")]
+fn software_decode_bc_texture(dds: &Dds, format: TextureFormat, is_srgb: bool) -> Option<Image> {
+    let (decode_block, block_bytes) = match format {
+        TextureFormat::Bc1RgbaUnorm | TextureFormat::Bc1RgbaUnormSrgb => {
+            (bcdec_rs::bc1 as fn(&[u8], &mut [u8], usize), 8)
+        }
+        TextureFormat::Bc2RgbaUnorm | TextureFormat::Bc2RgbaUnormSrgb => {
+            (bcdec_rs::bc2 as fn(&[u8], &mut [u8], usize), 16)
+        }
+        TextureFormat::Bc3RgbaUnorm | TextureFormat::Bc3RgbaUnormSrgb => {
+            (bcdec_rs::bc3 as fn(&[u8], &mut [u8], usize), 16)
+        }
+        _ => return None,
+    };
+    if dds.header.caps2.contains(Caps2::CUBEMAP)
+        || dds.get_depth() > 1
+        || dds.get_num_array_layers() > 1
+    {
+        return None;
+    }
+
+    let width = dds.get_width();
+    let height = dds.get_height();
+    let mip_level_count = dds.get_num_mipmap_levels().max(1);
+    let output_format = if is_srgb {
+        TextureFormat::Rgba8UnormSrgb
+    } else {
+        TextureFormat::Rgba8Unorm
+    };
+
+    let mut decoded = Vec::with_capacity(width as usize * height as usize * 4);
+    let mut source_offset = 0usize;
+    let mut block_rgba = [0u8; 4 * 4 * 4];
+    for mip_level in 0..mip_level_count {
+        let mip_width = (width >> mip_level).max(1);
+        let mip_height = (height >> mip_level).max(1);
+        let blocks_x = mip_width.div_ceil(4) as usize;
+        let blocks_y = mip_height.div_ceil(4) as usize;
+        let level_bytes = blocks_x * blocks_y * block_bytes;
+        if source_offset + level_bytes > dds.data.len() {
+            return None;
+        }
+        let level_start = decoded.len();
+        decoded.resize(level_start + mip_width as usize * mip_height as usize * 4, 0);
+
+        for block_y in 0..blocks_y {
+            for block_x in 0..blocks_x {
+                let block_offset = source_offset + (block_y * blocks_x + block_x) * block_bytes;
+                decode_block(&dds.data[block_offset..block_offset + block_bytes], &mut block_rgba, 16);
+                for texel_y in 0..4u32 {
+                    let target_y = block_y as u32 * 4 + texel_y;
+                    if target_y >= mip_height {
+                        continue;
+                    }
+                    for texel_x in 0..4u32 {
+                        let target_x = block_x as u32 * 4 + texel_x;
+                        if target_x >= mip_width {
+                            continue;
+                        }
+                        let target = level_start
+                            + ((target_y * mip_width + target_x) as usize) * 4;
+                        let source = ((texel_y * 4 + texel_x) as usize) * 4;
+                        decoded[target..target + 4]
+                            .copy_from_slice(&block_rgba[source..source + 4]);
+                    }
+                }
+            }
+        }
+        source_offset += level_bytes;
+    }
+
+    let mut image = Image::default();
+    image.texture_descriptor.size = Extent3d {
+        width,
+        height,
+        depth_or_array_layers: 1,
+    };
+    image.texture_descriptor.format = output_format;
+    image.texture_descriptor.dimension = TextureDimension::D2;
+    image.texture_descriptor.mip_level_count = mip_level_count;
+    image.texture_descriptor.usage =
+        wgpu_types::TextureUsages::TEXTURE_BINDING | wgpu_types::TextureUsages::COPY_DST;
+    image.data = Some(decoded);
+    Some(image)
 }
 
 /// Gets a [`TextureFormat`] from a [`Dds`] file.

@@ -116,6 +116,7 @@ bevy = { git = "https://github.com/bevyengine/bevy", rev = "2e26874eb1a0f61ffd57
     "keyboard",
     "mouse",
     "touch",
+    "android-native-activity",
     "serialize",
     "audio",
     "mp3",
@@ -205,6 +206,7 @@ bevy_encase_derive = { git = "https://github.com/bevyengine/bevy", rev = "2e2687
 bevy_extract = { git = "https://github.com/bevyengine/bevy", rev = "2e26874eb1a0f61ffd57d268be4e4725fe8cd4e2" }
 bevy_extract_macros = { git = "https://github.com/bevyengine/bevy", rev = "2e26874eb1a0f61ffd57d268be4e4725fe8cd4e2" }
 bevy_gizmos = { git = "https://github.com/bevyengine/bevy", rev = "2e26874eb1a0f61ffd57d268be4e4725fe8cd4e2" }
+bevy_gltf = { git = "https://github.com/bevyengine/bevy", rev = "2e26874eb1a0f61ffd57d268be4e4725fe8cd4e2" }
 bevy_image = { path = "vendor/bevy_image" }
 bevy_input = { git = "https://github.com/bevyengine/bevy", rev = "2e26874eb1a0f61ffd57d268be4e4725fe8cd4e2" }
 bevy_light = { git = "https://github.com/bevyengine/bevy", rev = "2e26874eb1a0f61ffd57d268be4e4725fe8cd4e2" }
@@ -213,7 +215,7 @@ bevy_material = { git = "https://github.com/bevyengine/bevy", rev = "2e26874eb1a
 bevy_material_macros = { git = "https://github.com/bevyengine/bevy", rev = "2e26874eb1a0f61ffd57d268be4e4725fe8cd4e2" }
 bevy_math = { git = "https://github.com/bevyengine/bevy", rev = "2e26874eb1a0f61ffd57d268be4e4725fe8cd4e2" }
 bevy_mesh = { git = "https://github.com/bevyengine/bevy", rev = "2e26874eb1a0f61ffd57d268be4e4725fe8cd4e2" }
-bevy_pbr = { git = "https://github.com/bevyengine/bevy", rev = "2e26874eb1a0f61ffd57d268be4e4725fe8cd4e2" }
+bevy_pbr = { path = "vendor/bevy_pbr" }
 bevy_picking = { git = "https://github.com/bevyengine/bevy", rev = "2e26874eb1a0f61ffd57d268be4e4725fe8cd4e2" }
 bevy_platform = { git = "https://github.com/bevyengine/bevy", rev = "2e26874eb1a0f61ffd57d268be4e4725fe8cd4e2" }
 bevy_reflect = { git = "https://github.com/bevyengine/bevy", rev = "2e26874eb1a0f61ffd57d268be4e4725fe8cd4e2" }
@@ -232,4 +234,5 @@ bevy_winit = { git = "https://github.com/bevyengine/bevy", rev = "2e26874eb1a0f6
 
 [patch."https://github.com/bevyengine/bevy"]
 bevy_image = { path = "vendor/bevy_image" }
+bevy_pbr = { path = "vendor/bevy_pbr" }
 bevy_render = { path = "vendor/bevy_render" }

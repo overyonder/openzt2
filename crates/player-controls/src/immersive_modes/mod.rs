@@ -33,6 +33,7 @@ mod show_edit_mode_entry_execution;
 mod simulation_pause_policy_execution;
 mod super_staff_avatar_start_position_search;
 mod super_staff_mode_entry;
+mod tap_to_walk_execution;
 mod tranquilizer_control_execution;
 
 use bevy::prelude::*;
@@ -59,6 +60,7 @@ impl Plugin for ImmersiveModesPlugin {
             .add_message::<ImmersiveModeRejected>()
             .add_message::<ImmersiveModeEntered>()
             .add_message::<ImmersiveModeExited>()
+            .init_resource::<tap_to_walk_execution::TapToWalkTarget>()
             .add_systems(
                 Update,
                 (
@@ -102,6 +104,25 @@ impl Plugin for ImmersiveModesPlugin {
                         .run_if(active_mode_is(ImmersiveMode::ShowEdit)),
                     tranquilizer_control_execution::aim_charge_fire_or_cancel_active_tranquilizer_controls,
                 )
+                    .in_set(GameSet::Input)
+                    .run_if(in_state(GamePhase::InGame)),
+            )
+            .add_systems(
+                Update,
+                (
+                    tap_to_walk_execution::record_tap_to_walk_destination_from_world_taps,
+                    // The stick-to-axes systems rewrite `local_axes` from the
+                    // pan axis every frame and clear it when the axis is
+                    // zero, so the destination has to be applied after them.
+                    tap_to_walk_execution::steer_controlled_subject_toward_tap_destination
+                        .after(
+                            first_person_mode_control_execution::apply_guest_view_look_and_navigation_controls,
+                        )
+                        .after(
+                            first_person_mode_control_execution::apply_first_person_look_and_navigation_controls,
+                        ),
+                )
+                    .chain()
                     .in_set(GameSet::Input)
                     .run_if(in_state(GamePhase::InGame)),
             )

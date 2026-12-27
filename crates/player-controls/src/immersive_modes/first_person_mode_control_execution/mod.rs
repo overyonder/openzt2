@@ -28,6 +28,7 @@ pub(super) fn apply_guest_view_look_and_navigation_controls(
         openzt2_interface_state::ui::input_frame_capture_types::AuthoredModalInputCapture,
     >,
     control_axes: Res<crate::input::input_execution_types::DeviceControlAxes>,
+    camera_input_tuning: Res<openzt2_interface_state::input::input_types::CameraInputTuning>,
     active_input: Res<openzt2_interface_state::input::input_types::ActiveInputDevice>,
     time: Res<Time<Real>>,
     active_modes: Query<(
@@ -58,6 +59,7 @@ pub(super) fn apply_guest_view_look_and_navigation_controls(
     apply_allowed_look_rotation_and_cancellation_to_first_person_view(
         &mut action_requests,
         &control_axes,
+        camera_input_tuning.character_look_scale(),
         time.delta_secs(),
         active_mode,
         allowed_actions,
@@ -92,6 +94,7 @@ pub(super) fn apply_first_person_look_and_navigation_controls(
     )>,
     mut view_angles: Query<&mut FirstPersonViewAngles, With<FirstPersonControl>>,
     camera_tuning: Query<(&CameraTuning, Has<CameraMouseLook>), With<ZooCamera>>,
+    camera_input_tuning: Res<openzt2_interface_state::input::input_types::CameraInputTuning>,
     mut controlled_subjects: Query<(&ControlledEntity, &mut DirectLocomotion)>,
     mut exit_requests: MessageWriter<ExitImmersiveMode>,
 ) {
@@ -113,6 +116,7 @@ pub(super) fn apply_first_person_look_and_navigation_controls(
     apply_allowed_look_rotation_and_cancellation_to_first_person_view(
         &mut action_requests,
         &control_axes,
+        camera_input_tuning.character_look_scale(),
         time.delta_secs(),
         active_mode,
         allowed_actions,

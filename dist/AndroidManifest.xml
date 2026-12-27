@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.fanomdev.openzt2.v2"
+    android:versionCode="36"
+    android:versionName="1.2.1">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <!-- Read-only check of the latest public GitHub release for the update button. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-feature android:glEsVersion="0x00030002" android:required="false" />
+    <application
+        android:label="OpenZT2"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:hasCode="true"
+        android:extractNativeLibs="true">
+        <!-- Front page: plain Java. Opens even if the native library fails. No lib_name. -->
+        <activity
+            android:name="com.fanomdev.openzt2.LauncherActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale|smallestScreenSize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- The game runs in its own process so it gets a fresh winit event loop. -->
+        <activity
+            android:name="com.fanomdev.openzt2.GameActivity"
+            android:process=":game"
+            android:screenOrientation="landscape"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale|smallestScreenSize">
+            <meta-data android:name="android.app.lib_name" android:value="openzt2" />
+        </activity>
+    </application>
+</manifest>

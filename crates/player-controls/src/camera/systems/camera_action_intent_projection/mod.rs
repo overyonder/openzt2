@@ -62,7 +62,18 @@ pub(crate) fn project_camera_actions_into_camera_intent(
             intent.pan_directions =
                 std::array::from_fn(|index| axes.pan_directions[index].max(ui_directions[index]));
             intent.turn = (turn + intent.ui_turn).clamp(-1.0, 1.0);
-            intent.pitch = if mouse_look { -axes.look.y } else { 0.0 };
+            // `CameraMouseLook` exists because desktop mouse motion must not
+            // turn the camera unless the look button is held. A touch drag is
+            // already an explicit gesture and only writes this axis while a
+            // finger is moving, so gating it on that desktop flag made the
+            // overhead view impossible to tilt once the "free mouse look"
+            // setting was off — or after any return from an immersive mode,
+            // which removes the marker. Touch therefore always accepts it.
+            intent.pitch = if mouse_look || cfg!(target_os = "android") {
+                -axes.look.y
+            } else {
+                0.0
+            };
             intent.zoom = (zoom + intent.ui_zoom).clamp(-1.0, 1.0);
             if capture.wheel
                 == openzt2_interface_state::ui::pointer_capture_types::UiWheelCapture::World

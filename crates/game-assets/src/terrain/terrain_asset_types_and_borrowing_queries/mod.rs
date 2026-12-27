@@ -168,6 +168,15 @@ impl TerrainAsset {
             .get(&source_path.to_ascii_lowercase())
     }
 
+    /// Every image this terrain's surface composition reads.
+    ///
+    /// The composed surface needs decoded pixels from all of them, so a caller
+    /// that composes on the CPU has to know whether they are resident rather
+    /// than discovering a missing one halfway through.
+    pub fn texture_images(&self) -> impl Iterator<Item = &Handle<Image>> {
+        self.texture_images_by_normalized_source_path.values()
+    }
+
     pub fn terrain_chunk_cells_per_side(&self) -> Option<u16> {
         let terrain_grid = &self.canonical_terrain_grid;
         (terrain_grid.sector_columns != 0 && terrain_grid.sector_rows != 0).then_some(())?;

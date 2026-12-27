@@ -59,6 +59,16 @@ impl EffectPassTextureAssets {
 }
 
 impl EffectPassMaterial {
+    /// The authored diffuse texture, which is stage 0 of the pass.
+    ///
+    /// A platform without a working effect pipeline still has to draw
+    /// something, and this is the texture the pass samples first. It is read
+    /// from the pass itself so a model whose prefab declares no material
+    /// overrides — the map-selection globe is one — can still be textured.
+    pub fn authored_diffuse_texture(&self) -> Option<&Handle<Image>> {
+        self.texture_assets.texture0.as_ref()
+    }
+
     pub(in crate::material) fn present_texture_asset_count(&self) -> usize {
         self.texture_assets.present_texture_asset_count()
     }

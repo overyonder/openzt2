@@ -11,6 +11,11 @@ fn main() {
 
     if compilation_target.contains("windows") {
         compile_native_effect_wrappers_for_windows();
+    } else if compilation_target.contains("android") {
+        // The vkd3d-shader and MojoShader libraries are supplied by the
+        // desktop project flake and have no Android build here. Android uses
+        // the Rust fallback symbols in `src/android_stubs.rs` instead.
+        println!("cargo:warning=Android shader backend is a stub: original-game materials will not render");
     } else {
         compile_native_effect_wrappers_with_project_flake_dependencies();
     }

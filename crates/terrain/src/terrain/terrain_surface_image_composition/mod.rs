@@ -86,7 +86,91 @@ pub(super) fn compose_terrain_surface_image(
     let mut rgba = vec![0; layout.extent as usize * layout.extent as usize * 4];
     let whole = (IVec2::ZERO, IVec2::splat(layout.extent as i32));
     composite_terrain_surface_stamps(asset, images, &layout, &paints, whole, &mut rgba)?;
+    // Only the Android fallback needs this: on every other platform the
+    // authored effect pass blends the composed image over the terrain shader's
+    // own biome base and depends on these texels staying transparent.
+    if cfg!(target_os = "android") {
+        backfill_uncovered_terrain_surface_pixels(asset, images, &layout, &paints, &mut rgba);
+    }
     Some(terrain_surface_image(layout.extent, rgba))
+}
+
+/// Paints the pixels no brush stamp covered with the biome's own ground (or
+/// cover) texture.
+///
+/// The authored effect pass draws the composed image over the terrain shader's
+/// own biome base and only adds the stamped detail on top, so a texel its
+/// brushes did not reach still shows the biome colour. The Android fallback
+/// samples the composed image directly with a standard material and has no
+/// such base beneath it, so those texels would otherwise stay transparent
+/// black and the whole zoo floor would render as the clear colour. Filling them
+/// repeats the base the missing pass would have provided; where the brushes did
+/// cover a texel this leaves it untouched.
+fn backfill_uncovered_terrain_surface_pixels(
+    asset: &TerrainAsset,
+    images: &Assets<Image>,
+    layout: &TerrainSurfaceLayout,
+    paints: &[TerrainSurfacePaint],
+    output: &mut [u8],
+) {
+    let side = layout.extent as usize;
+    if side == 0 || output.len() < side * side * 4 || layout.composed_cells <= 0 {
+        return;
+    }
+    let cell_bound = |coordinate: i32, edge: i32| -> i32 {
+        let local = i64::from(coordinate - layout.origin.x + edge);
+        i32::try_from(local * i64::from(layout.extent) / i64::from(layout.composed_cells))
+            .unwrap_or(0)
+    };
+    for paint in paints {
+        // A cell owns the texels nearer to it than to any neighbour: half the
+        // way to the next cell on each side.
+        let start = IVec2::new(
+            cell_bound(paint.coordinate.x, 0),
+            cell_bound(paint.coordinate.y, 0),
+        );
+        let end = IVec2::new(
+            cell_bound(paint.coordinate.x, 1),
+            cell_bound(paint.coordinate.y, 1),
+        );
+        if end.cmple(start).any() {
+            continue;
+        }
+        let Some(biome) = asset.canonical_terrain_grid().biomes.get(paint.biome) else {
+            continue;
+        };
+        let texture_path = if paint.cover {
+            &biome.cover_texture
+        } else {
+            &biome.ground_texture
+        };
+        let Some(texture) = asset
+            .texture_image(texture_path)
+            .and_then(|handle| images.get(handle))
+        else {
+            continue;
+        };
+        for y in start.y.max(0)..end.y.min(layout.extent as i32) {
+            for x in start.x.max(0)..end.x.min(layout.extent as i32) {
+                let offset = (y as usize * side + x as usize) * 4;
+                let Some(pixel) = output.get(offset..offset + 4) else {
+                    continue;
+                };
+                // Only texels no stamp reached keep a zero alpha.
+                if pixel[3] != 0 {
+                    continue;
+                }
+                let Some(texel) = read_wrapped_rgba_image_pixel(
+                    texture,
+                    u32::try_from(x).unwrap_or(0),
+                    u32::try_from(y).unwrap_or(0),
+                ) else {
+                    continue;
+                };
+                output[offset..offset + 4].copy_from_slice(&[texel[0], texel[1], texel[2], 255]);
+            }
+        }
+    }
 }
 
 /// Recomposes only the part of `previous` that the changed local samples
@@ -106,7 +190,7 @@ pub(super) fn recompose_terrain_surface_image_region(
     let _span = info_span!("recompose_terrain_surface_region").entered();
     let (paints, layout) = compose_terrain_surface_paints(chunk, asset, edited_chunks)?;
     let previous_data = previous.data.as_ref().filter(|data| {
-        previous.texture_descriptor.format == TextureFormat::Rgba8Unorm
+        previous.texture_descriptor.format == terrain_surface_texture_format()
             && previous.texture_descriptor.size.width == layout.extent
             && previous.texture_descriptor.size.height == layout.extent
             && data.len() == layout.extent as usize * layout.extent as usize * 4
@@ -171,9 +255,27 @@ fn terrain_surface_image(extent: u32, rgba: Vec<u8>) -> Image {
         },
         TextureDimension::D2,
         rgba,
-        TextureFormat::Rgba8Unorm,
+        terrain_surface_texture_format(),
         RenderAssetUsages::MAIN_WORLD | RenderAssetUsages::RENDER_WORLD,
     )
+}
+
+/// The format the composed surface is stored in.
+///
+/// The stamps are composited from the authored texture bytes without any
+/// transfer-function conversion, because the authored effect pass does that
+/// conversion itself in its shader. On Android that pass cannot exist, so the
+/// composed image is sampled by a standard material instead, which expects a
+/// colour texture to be tagged sRGB: the hardware then converts sRGB to linear
+/// on read and back on write, which is an exact round trip for the authored
+/// bytes. Tagging it as linear there would make every terrain colour render
+/// washed out and too bright.
+fn terrain_surface_texture_format() -> TextureFormat {
+    if cfg!(target_os = "android") {
+        TextureFormat::Rgba8UnormSrgb
+    } else {
+        TextureFormat::Rgba8Unorm
+    }
 }
 
 /// Every composed cell's paint, classified and in draw order.
@@ -363,6 +465,54 @@ fn terrain_surface_stamp_images<'a>(
         images.get(asset.texture_image(brush_path)?)?,
         images.get(asset.texture_image(texture_path)?)?,
     ))
+}
+
+/// The load state of the images a chunk's surface is composed from.
+///
+/// The composition reads texture pixels on the CPU, so it cannot run until the
+/// images are decoded. That is a *waiting* condition, not a failure: treating
+/// it as one permanently rejected the chunk and left the zoo floor missing
+/// while everything else drew.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum TerrainSurfaceTextureState {
+    /// Every texture the surface needs is resident and composable.
+    Ready,
+    /// At least one texture is still decoding.
+    Pending,
+    /// At least one texture will never arrive.
+    Failed,
+}
+
+/// Reports whether a chunk's surface can be composed from what is resident.
+///
+/// Every texture the composition reads — biome ground and cover maps, brush
+/// masks, shore maps and the detail map — is registered in the asset's own
+/// texture map, so that map is the complete dependency list.
+pub(super) fn terrain_surface_texture_state(
+    asset: &TerrainAsset,
+    images: &Assets<Image>,
+    asset_server: &AssetServer,
+) -> TerrainSurfaceTextureState {
+    let mut state = TerrainSurfaceTextureState::Ready;
+    for handle in asset
+        .texture_images()
+        .chain(
+            asset
+                .texture_image(&asset.canonical_terrain_grid().presentation.detail_texture),
+        )
+    {
+        if images.get(handle).is_some() {
+            continue;
+        }
+        if matches!(
+            asset_server.load_state(handle.id().untyped()),
+            bevy::asset::LoadState::Failed(_)
+        ) {
+            return TerrainSurfaceTextureState::Failed;
+        }
+        state = TerrainSurfaceTextureState::Pending;
+    }
+    state
 }
 
 /// The pixel rectangle (corner and size) a paint's stamp covers.

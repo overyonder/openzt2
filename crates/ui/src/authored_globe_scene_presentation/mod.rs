@@ -11,7 +11,9 @@ use crate::authored_globe_presentation_types::UiGlobePresentation;
 use crate::authored_globe_presentation_types::UiGlobeSceneAssets;
 use bevy::camera::visibility::RenderLayers;
 use bevy::camera::ClearColorConfig;
+use bevy::camera::Exposure;
 use bevy::prelude::*;
+use bevy::render::view::Tonemapping;
 use openzt2_game_assets::scene_prefab::ScenePrefabAsset;
 use openzt2_interface_state::shell::shell_selection_types::WorldChoiceView;
 use openzt2_interface_state::ui::authored_ui_node_projection_components::UiDocumentOwner;
@@ -19,6 +21,19 @@ use openzt2_interface_state::ui::authored_ui_visual_types::UiVisualLayer;
 use openzt2_world::world_spawn::prefab_presentation_render_tree::spawn_prefab_render_tree;
 
 const GLOBE_RENDER_LAYER: usize = 31;
+
+/// Scale that turns one authored fixed-function ambient brightness unit into
+/// the brightness Bevy's PBR `StandardMaterial` needs to reach the same
+/// ambient colour under the globe camera's [`Exposure::SUNLIGHT`].
+///
+/// The stand-in material multiplies ambient by the camera exposure and by
+/// the diffuse BRDF response (about 0.484 for the shader's diffuse ambient
+/// term), neither of which the authored fixed-function ambient passes through.
+#[cfg(target_os = "android")]
+fn pbr_ambient_compensation() -> f32 {
+    const PBR_DIFFUSE_AMBIENT_RESPONSE: f32 = 0.484;
+    1.0 / (PBR_DIFFUSE_AMBIENT_RESPONSE * Exposure::SUNLIGHT.exposure())
+}
 
 pub(crate) fn hydrate_globe_models(
     mut commands: Commands,
@@ -101,6 +116,19 @@ pub(crate) fn hydrate_globe_models(
             commands.spawn((
                 Name::new("map selection globe camera"),
                 Camera3d::default(),
+                // The globe is authored art, not a photographed scene.
+                // Bevy's default tone map would shift the continents' colours
+                // away from the original's, so an identity curve is used here
+                // too. Unlike `None` it keeps the exposure the scene's lights
+                // are authored against.
+                Tonemapping::Linear,
+                // The prefab spawns its authored directional lights at a full
+                // DIRECT_SUNLIGHT illuminance. With Bevy's default exposure
+                // the Android PBR stand-in clips that light and the textured
+                // Earth turns into a white ball. The fixed-function shader on
+                // desktop ignores camera exposure, so this only changes the
+                // PBR path.
+                Exposure::SUNLIGHT,
                 Camera {
                     // The shell UI camera first draws the authored backdrop.
                     // Confine this later pass to the globe viewport so the
@@ -127,6 +155,16 @@ pub(crate) fn hydrate_globe_models(
                 commands.entity(child).despawn();
             }
         }
+        // One line per globe so a device log can tell an unloaded model from a
+        // camera that never activated. The globe is the only 3D scene drawn
+        // over the shell UI, and on a phone it has been missing entirely.
+        bevy::log::info!(
+            globe = ?entity,
+            primary = scene_assets.primary.is_some(),
+            clouds = scene_assets.clouds.is_some(),
+            primary_model = primary.is_some(),
+            "globe scene hydrated"
+        );
         commands
             .entity(entity)
             .insert((UiGlobeRenderScene { world }, UiGlobeModelsHydrated));
@@ -200,16 +238,23 @@ pub(crate) fn project_globe_prefabs(
                             light.kind == openzt2_game_data::scene_prefab::PrefabLightKind::Ambient
                         })
                     {
+                        // Native materials use the D3D fixed-function
+                        // ambient colour directly, without PBR exposure or a
+                        // Lambertian illuminance conversion. The Android PBR
+                        // stand-in does apply both, so the authored brightness
+                        // is scaled to keep the shadowed rim of the globe
+                        // showing its texture instead of falling to black.
+                        #[cfg(target_os = "android")]
+                        let brightness = light.intensity * pbr_ambient_compensation();
+                        #[cfg(not(target_os = "android"))]
+                        let brightness = light.intensity;
                         commands.entity(camera_entity).insert(AmbientLight {
                             color: Color::srgb(
                                 light.color_srgb[0],
                                 light.color_srgb[1],
                                 light.color_srgb[2],
                             ),
-                            // Native materials use the D3D fixed-function
-                            // ambient colour directly, without PBR exposure
-                            // or a Lambertian illuminance conversion.
-                            brightness: light.intensity,
+                            brightness,
                             affects_lightmapped_meshes: true,
                         });
                     }

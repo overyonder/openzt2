@@ -3,6 +3,8 @@
 mod original_profile_save_discovery;
 mod original_profile_save_locations;
 
+mod autosave;
+
 mod durable_filesystem_operations;
 #[cfg(test)]
 mod durable_filesystem_operations_tests;
@@ -82,6 +84,7 @@ pub struct PersistencePlugin;
 
 impl Plugin for PersistencePlugin {
     fn build(&self, app: &mut App) {
+        autosave::register_autosave(app);
         app.add_systems(
             Update,
             persistence_ui_action_routing::route_authored_save_dialog_opening_requests

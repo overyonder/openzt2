@@ -257,6 +257,15 @@ impl PipelineCache {
             global_shader_defs.push("NO_CUBE_ARRAY_TEXTURES_SUPPORT".into());
         }
 
+        // The Android GLES path deliberately binds point shadows through a
+        // single `texture_cube` instead of a `texture_cube_array`: GLES 3.0/3.1
+        // does not report CUBE_ARRAY_TEXTURES, and wgpu rejects the shader
+        // module outright when it declares one. The PBR view layout is patched
+        // to match in bevy_pbr's mesh_view_bindings.rs.
+        if cfg!(target_os = "android") {
+            global_shader_defs.push("NO_CUBE_ARRAY_TEXTURES_SUPPORT".into());
+        }
+
         let available_storage_buffer_bindings =
             device.limits().max_storage_buffers_per_shader_stage;
         global_shader_defs.push(ShaderDefVal::UInt(

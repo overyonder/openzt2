@@ -1,6 +1,7 @@
 use bevy::{
     camera::{visibility::RenderLayers, Exposure},
     prelude::*,
+    render::view::Tonemapping,
     ui_render::UiAntiAlias,
 };
 use openzt2_game_data::AssetId;
@@ -135,7 +136,8 @@ pub(crate) fn spawn_zoo_camera(
         rig.yaw = f32::from(start.camera_rotation_radians[1]);
         clamp_rig(&mut rig, &tuning, &bounds);
         let transform = overhead_pose(&rig);
-        commands.spawn((
+        let camera_entity = commands
+            .spawn((
             Camera3d::default(),
             // Authored UI is composed from pixel-aligned rectangular images.
             // Shape-edge antialiasing creates fractional coverage between
@@ -164,7 +166,32 @@ pub(crate) fn spawn_zoo_camera(
             bounds,
             CameraIntent::default(),
             WorldMember { root },
-        ));
+        ))
+        .id();
+        // The original game composites D3D9 output directly; it has no filmic
+        // curve. Bevy's default TonyMcMapface tone map desaturates highlights
+        // and shifts every authored colour, which is why the port's palette
+        // did not match the original. `Linear` is an identity curve, so the
+        // authored colours reach the display unchanged, while exposure still
+        // applies: this scene's lights are authored in physical units and are
+        // only sane through the camera's sunlight exposure. Inserted
+        // separately because the spawn tuple is at Bevy's Bundle limit.
+        commands
+            .entity(camera_entity)
+            .insert(Tonemapping::Linear);
+        // A touch screen has no right mouse button, and the shared input layer
+        // only fills the look axis from mouse motion while that button is held.
+        // The finger drag in `sync_touch_pointer_state` therefore needs the
+        // mouse-look gate satisfied for its axis to reach the camera. Doing it
+        // here, once per camera, keeps the authored settings meaning intact.
+        #[cfg(target_os = "android")]
+        {
+            commands
+                .entity(camera_entity)
+                .insert(openzt2_interface_state::camera::camera_runtime_state_types::CameraMouseLook);
+        }
+        #[cfg(not(target_os = "android"))]
+        let _ = camera_entity;
         if pending.is_some() {
             commands.entity(root).remove::<CameraSpawnPending>();
         }

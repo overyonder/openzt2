@@ -10,6 +10,8 @@ mod inline_assembly;
 mod native_abi;
 pub mod shader_translation;
 pub mod shader_types;
+#[cfg(target_os = "android")]
+mod android_stubs;
 mod spirv_separate_sampler_bindings;
 #[cfg(test)]
 mod tests;

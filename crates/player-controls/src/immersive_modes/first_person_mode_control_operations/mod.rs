@@ -72,6 +72,7 @@ mod tests {
                 ControlledEntity { controller },
                 DirectLocomotion {
                     local_axes: Vec2::ZERO,
+                    speed_scale: 1.0,
                 },
             ))
             .id();
@@ -114,6 +115,7 @@ mod tests {
 pub(super) fn apply_allowed_look_rotation_and_cancellation_to_first_person_view<M: Component>(
     action_requests: &mut MessageReader<ActionRequest>,
     control_axes: &DeviceControlAxes,
+    look_sensitivity: f32,
     elapsed_seconds: f32,
     active_immersive_mode: &ActiveImmersiveMode,
     allowed_interaction_actions: Option<&AllowedInteractionActions>,
@@ -146,8 +148,14 @@ pub(super) fn apply_allowed_look_rotation_and_cancellation_to_first_person_view<
     ) else {
         return;
     };
-    let analog_look_is_enabled =
-        active_action_source != ActionSource::KeyboardMouse || camera_has_mouse_look;
+    // The desktop rule is "mouse motion only turns the view while the look
+    // button is held". A touch drag has no such ambiguity: the touch layer
+    // writes the look axis only while the finger moves, so the same gate is
+    // not needed and must not disable touch look when the authored "free
+    // mouse look" option is off.
+    let analog_look_is_enabled = cfg!(target_os = "android")
+        || active_action_source != ActionSource::KeyboardMouse
+        || camera_has_mouse_look;
     let allowed_look_input = if analog_look_is_enabled
         && interaction_action_flags_allow_required_mode_action_flags(
             allowed_interaction_actions,
@@ -161,7 +169,8 @@ pub(super) fn apply_allowed_look_rotation_and_cancellation_to_first_person_view<
         &mut view_angles,
         allowed_look_input,
         digital_horizontal_turn,
-        camera_tuning.turn_speed_rps,
+        // The look axis saturates at 1.0, so the sensitivity scales the rate.
+        camera_tuning.turn_speed_rps * look_sensitivity,
         &camera_tuning.pitch,
         &camera_tuning.yaw,
         elapsed_seconds,

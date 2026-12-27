@@ -4,6 +4,7 @@ pub(crate) mod input_execution_types;
 
 mod controller_gameplay_actions;
 mod controller_pointer;
+mod touch_pointer_state_sync;
 mod gamepad_input_translation;
 pub mod input_binding_reconfiguration_operations;
 use openzt2_interface_state::input::input_types;
@@ -12,6 +13,7 @@ pub(crate) mod keyboard_and_mouse_input_translation;
 use bevy::prelude::*;
 
 use openzt2_interface_state::input::input_types::ActionRequest;
+use openzt2_interface_state::input::input_types::CameraInputTuning;
 use openzt2_world_state::application_schedule::GameSet;
 
 use crate::input::input_execution_types::DeviceControlAxes;
@@ -28,6 +30,8 @@ impl Plugin for GameInputPlugin {
         application
             .init_resource::<GameActionInputBindings>()
             .init_resource::<DeviceControlAxes>()
+            .init_resource::<CameraInputTuning>()
+            .init_resource::<openzt2_interface_state::input::input_types::WorldCameraInputBlocked>()
             .init_resource::<PrimaryPointerInputState>()
             .init_resource::<ActiveInputDevice>()
             .init_resource::<openzt2_interface_state::ui::input_frame_capture_types::AuthoredModalInputCapture>()
@@ -43,6 +47,7 @@ impl Plugin for GameInputPlugin {
                     keyboard_and_mouse_input_translation::translate_keyboard_and_mouse_state_to_game_actions_and_control_axes,
                     gamepad_input_translation::translate_connected_gamepad_state_to_game_actions_and_control_axes,
                     controller_pointer::project_controller_pointer,
+                    touch_pointer_state_sync::sync_touch_pointer_state,
                     gamepad_input_translation::clear_control_axes_after_active_gamepad_disconnects,
                     controller_pointer::finalize_primary_pointer_edges,
                 )

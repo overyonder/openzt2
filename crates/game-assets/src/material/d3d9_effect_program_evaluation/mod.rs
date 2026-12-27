@@ -1,15 +1,20 @@
-use std::{
-    collections::BTreeSet,
-    path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
+// The include collector and the source reader only feed the D3D9 effect
+// compiler, which is a stub on Android, so nothing uses them there.
+#[cfg(not(target_os = "android"))]
+use std::collections::BTreeSet;
+
+#[cfg(not(target_os = "android"))]
 use crate::asset_source::AssetArchives;
 
+#[cfg(not(target_os = "android"))]
 pub(super) struct LiveD3d9EffectIncludeSourceCollector<'a> {
     asset_archives: &'a AssetArchives,
     include_source_paths: BTreeSet<PathBuf>,
 }
 
+#[cfg(not(target_os = "android"))]
 impl<'a> LiveD3d9EffectIncludeSourceCollector<'a> {
     pub(super) fn new(asset_archives: &'a AssetArchives) -> Self {
         Self {
@@ -23,6 +28,7 @@ impl<'a> LiveD3d9EffectIncludeSourceCollector<'a> {
     }
 }
 
+#[cfg(not(target_os = "android"))]
 impl d3d9_effects::effect_types::D3d9EffectIncludeResolver
     for LiveD3d9EffectIncludeSourceCollector<'_>
 {
@@ -88,6 +94,7 @@ pub(super) fn resolve_blue_fang_d3d9_effect_source_path(
     }
 }
 
+#[cfg(not(target_os = "android"))]
 pub(super) fn read_and_repair_winning_d3d9_effect_source(
     asset_archives: &AssetArchives,
     effect_source_path: &Path,
@@ -96,6 +103,7 @@ pub(super) fn read_and_repair_winning_d3d9_effect_source(
     decode_and_repair_d3d9_effect_source(effect_source_path, &effect_source_bytes)
 }
 
+#[cfg(not(target_os = "android"))]
 fn decode_and_repair_d3d9_effect_source(
     effect_source_path: &Path,
     effect_source_bytes: &[u8],

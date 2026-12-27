@@ -349,6 +349,31 @@ pub async fn initialize_renderer(
         limits = limits.or_worse_values_from(constrained_limits);
     }
 
+    // Some GLES drivers (ARM Mali among them) report storage buffers for every
+    // shader stage but cannot bind one to the vertex stage, so the adapter
+    // lacks `DownlevelFlags::VERTEX_STORAGE`. The PBR view layouts are
+    // hard-wired to bind their flags and visibility-range buffers with vertex
+    // visibility, and wgpu rejects the whole layout there, which otherwise
+    // takes the app down on the first frame.
+    //
+    // Bevy already has a complete, tested degradation for devices without
+    // storage buffers: every layout falls back to uniform buffers and the
+    // shaders see `AVAILABLE_STORAGE_BUFFER_BINDINGS == 0`. Requesting zero
+    // storage buffers makes the device report that limit, so the same
+    // fallback is used here instead of a per-layout special case.
+    if matches!(options.priority, WgpuSettingsPriority::Functionality)
+        && !adapter
+            .get_downlevel_capabilities()
+            .flags
+            .contains(wgpu::DownlevelFlags::VERTEX_STORAGE)
+    {
+        info!(
+            "Vertex stage storage buffers are unsupported by this adapter; \
+             falling back to uniform buffers for all storage-buffer bindings."
+        );
+        limits.max_storage_buffers_per_shader_stage = 0;
+    }
+
     let device_descriptor = wgpu::DeviceDescriptor {
         label: options.device_label.as_ref().map(AsRef::as_ref),
         required_features: features,

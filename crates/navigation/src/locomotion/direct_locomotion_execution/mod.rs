@@ -78,8 +78,16 @@ pub(super) fn calculate_direct_locomotion_steering(
         let mut desired_global_direction = global_forward_direction * requested_local_axes.y
             + global_right_direction * requested_local_axes.x;
         desired_global_direction.y = 0.0;
-        steering.desired_velocity =
-            desired_global_direction.normalize_or_zero() * navigation_agent.max_speed_mps;
+        // The axes only carry a direction; the walk/run distinction lives in
+        // the scale so both keep the same turning behaviour.
+        let speed_scale = if direct_locomotion.speed_scale.is_finite() {
+            direct_locomotion.speed_scale.clamp(0.0, 1.0)
+        } else {
+            1.0
+        };
+        steering.desired_velocity = desired_global_direction.normalize_or_zero()
+            * navigation_agent.max_speed_mps
+            * speed_scale;
     }
 }
 

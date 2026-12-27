@@ -62,6 +62,17 @@ pub(crate) fn update_globe_camera_viewports(
             (Some(_), None) | (None, Some(_)) => true,
         };
         if camera.is_active != is_active || viewport_changed {
+            // An inactive camera draws nothing, and a zero viewport is the
+            // only way the globe can vanish while its UI frame still shows.
+            bevy::log::info!(
+                globe = ?owner.0,
+                active = is_active,
+                viewport_minimum = ?minimum,
+                viewport_size = ?size,
+                node_size = ?node.size(),
+                visible = visibility.get(),
+                "globe camera viewport"
+            );
             camera.is_active = is_active;
             camera.viewport = viewport;
         }

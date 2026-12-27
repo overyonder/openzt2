@@ -7,6 +7,11 @@ rust-version.workspace = true
 publish.workspace = true
 license.workspace = true
 
+[lib]
+name = "openzt2"
+path = "src/lib.rs"
+crate-type = ["cdylib"]
+
 [features]
 default = []
 mod-audit = ["dep:openzt2_game_data"]
@@ -71,11 +76,21 @@ bevy.workspace = true
 bevy_hanabi.workspace = true
 bevy-inspector-egui = { version = "0.38", optional = true }
 dirs.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 indexmap = "2"
 
 # Apple's wgpu backend is Metal; raw Vulkan initialization is unavailable there.
-[target.'cfg(not(target_vendor = "apple"))'.dependencies]
+# Android also skips it: the raw instance is Vulkan-only and bypasses the GLES
+# fallback, so a driver without a surface-capable Vulkan adapter would find no GPU.
+[target.'cfg(not(any(target_vendor = "apple", target_os = "android")))'.dependencies]
 bevy = { workspace = true, features = ["raw_vulkan_init"] }
+
+# Vulkan is preferred on Android, but some mobile drivers and emulators expose
+# no surface-compatible Vulkan adapter. Compile the GLES backend as a fallback.
+[target.'cfg(target_os = "android")'.dependencies]
+wgpu = { version = "30.0.2", default-features = false, features = ["gles"] }
+jni = "0.21"
 
 [dev-dependencies]
 openzt2_game_assets = { workspace = true, features = ["testing"] }

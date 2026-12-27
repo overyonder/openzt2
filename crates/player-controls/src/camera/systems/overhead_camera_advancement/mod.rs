@@ -24,12 +24,14 @@ use crate::camera::camera_execution_types::CameraBounds;
 use crate::camera::camera_execution_types::CameraIntent;
 use crate::camera::camera_execution_types::CameraTransition;
 use crate::camera::camera_execution_types::CameraTuning;
+use openzt2_interface_state::input::input_types::CameraInputTuning;
 
 pub(crate) fn advance_overhead_camera(
     time: Res<Time<Real>>,
     terrain_index: Res<TerrainIndex>,
     terrain_assets: Res<Assets<TerrainAsset>>,
     terrain_chunks: Query<(&TerrainChunk, Option<&EditedTerrainSamples>)>,
+    input_tuning: Res<CameraInputTuning>,
     spatial_query: SpatialQuery,
     mut cameras: Query<
         (
@@ -64,15 +66,28 @@ pub(crate) fn advance_overhead_camera(
         );
         let wheel_zoom = consume_wheel_zoom(&mut intent.wheel_zoom, dt);
 
-        let pan_delta = pan_axis * tuning.pan_speed_mps * speed_modifier * dt;
+        let pan_delta = pan_axis
+            * tuning.pan_speed_mps
+            * input_tuning.pan_scale()
+            * speed_modifier
+            * dt;
         apply_camera_relative_pan_to_overhead_focus(&mut rig, pan_delta);
-        rig.yaw += intent.turn * tuning.turn_speed_rps * dt;
-        rig.pitch += intent.pitch * tuning.turn_speed_rps * dt;
+        // The axis is a normalized gesture, clamped at 1.0 by every input path,
+        // so the sensitivity has to scale the rate: multiplying the axis before
+        // its clamp would saturate at the authored speed and the slider would
+        // stop doing anything above 100%.
+        let turn_speed = tuning.turn_speed_rps * input_tuning.look_scale();
+        rig.yaw += intent.turn * turn_speed * dt;
+        rig.pitch += intent.pitch * turn_speed * dt;
         apply_overhead_zoom_delta(
             &mut rig,
             tuning,
             bounds.camera_clearance_m,
-            -(intent.zoom + wheel_zoom) * tuning.zoom_speed_mps * speed_modifier * dt,
+            -(intent.zoom + wheel_zoom)
+                * tuning.zoom_speed_mps
+                * input_tuning.zoom_scale()
+                * speed_modifier
+                * dt,
         );
         clamp_rig(&mut rig, tuning, bounds);
         if let Projection::Orthographic(current) = &*projection {

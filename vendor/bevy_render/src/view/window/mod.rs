@@ -16,7 +16,8 @@ use bevy_window::{
 };
 use core::num::NonZero;
 use wgpu::{
-    SurfaceConfiguration, SurfaceTargetUnsafe, TextureFormat, TextureUsages, TextureViewDescriptor,
+    DownlevelFlags, SurfaceConfiguration, SurfaceTargetUnsafe, TextureFormat, TextureUsages,
+    TextureViewDescriptor,
 };
 
 pub mod screenshot;
@@ -89,10 +90,17 @@ pub struct ExtractedWindow {
 }
 
 impl ExtractedWindow {
-    fn set_swapchain_texture(&mut self, frame: wgpu::SurfaceTexture) {
-        self.swap_chain_texture_view_format = Some(frame.texture.format().add_srgb_suffix());
+    fn set_swapchain_texture(
+        &mut self,
+        frame: wgpu::SurfaceTexture,
+        view_format: Option<TextureFormat>,
+    ) {
+        // Only ask for a format-converting view when the surface was configured
+        // with one. GLES cannot create sRGB views of a swap chain texture, so a
+        // `None` here means the view keeps the surface's own format.
+        self.swap_chain_texture_view_format = Some(view_format.unwrap_or(frame.texture.format()));
         let texture_view_descriptor = TextureViewDescriptor {
-            format: self.swap_chain_texture_view_format,
+            format: view_format,
             ..default()
         };
         self.swap_chain_texture_view = Some(TextureView::from(
@@ -315,7 +323,7 @@ pub fn prepare_windows(
         match surface.get_current_texture() {
             wgpu::CurrentSurfaceTexture::Success(surface_texture)
             | wgpu::CurrentSurfaceTexture::Suboptimal(surface_texture) => {
-                window.set_swapchain_texture(surface_texture);
+                window.set_swapchain_texture(surface_texture, surface_data.texture_view_format);
             }
             #[cfg(target_os = "linux")]
             wgpu::CurrentSurfaceTexture::Timeout if may_erroneously_timeout() => {
@@ -338,7 +346,7 @@ pub fn prepare_windows(
                         continue;
                     }
                 };
-                window.set_swapchain_texture(frame);
+                window.set_swapchain_texture(frame, surface_data.texture_view_format);
             }
             wgpu::CurrentSurfaceTexture::Occluded => {}
             other => {
@@ -411,7 +419,16 @@ pub fn create_surfaces(
                 }
             }
 
-            let texture_view_format = if !format.is_srgb() {
+            // `SURFACE_VIEW_FORMATS` is not available on every backend (notably
+            // GLES). Requesting the sRGB view format there fails surface
+            // configuration, so only ask for it when the adapter supports it.
+            let supports_surface_view_formats = render_adapter.get_info().backend
+                != wgpu::Backend::Gl
+                && render_adapter
+                    .get_downlevel_capabilities()
+                    .flags
+                    .contains(DownlevelFlags::SURFACE_VIEW_FORMATS);
+            let texture_view_format = if !format.is_srgb() && supports_surface_view_formats {
                 Some(format.add_srgb_suffix())
             } else {
                 None

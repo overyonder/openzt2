@@ -17,6 +17,8 @@ use openzt2_world_state::model_render::authored_effect_technique_pass_submission
 
 use crate::terrain::terrain_biome_detail_types::TerrainDetailProjectionState;
 use crate::terrain::terrain_surface_image_composition::compose_terrain_surface_image;
+use crate::terrain::terrain_surface_image_composition::terrain_surface_texture_state;
+use crate::terrain::terrain_surface_image_composition::TerrainSurfaceTextureState;
 use openzt2_zoo_state::terrain::terrain_chunk_presentation_types::TerrainChunkRejected;
 use openzt2_zoo_state::terrain::terrain_chunk_presentation_types::TerrainRenderChunk;
 use openzt2_zoo_state::terrain::terrain_chunk_presentation_types::TerrainRenderRevision;
@@ -30,6 +32,17 @@ use openzt2_zoo_state::terrain::terrain_collision_rebuilding_types::TerrainColli
 #[derive(Component)]
 pub(super) struct AdditionalAuthoredTerrainEffectPass;
 
+/// How long a chunk may wait for its surface textures to decode before it is
+/// rejected. A texture that never resolves must not stall world loading, which
+/// waits for every chunk to either project or be rejected.
+const TERRAIN_SURFACE_TEXTURE_WAIT_SECONDS: f32 = 30.0;
+
+/// Projects every loaded terrain chunk into a drawable surface mesh.
+///
+/// On Android the authored effect passes cannot exist (the D3D9 compilers and
+/// the GLES bind-group layout are both unavailable), so the parameters and the
+/// pass list that feed them are unused there and only the unlit fallback runs.
+#[cfg_attr(target_os = "android", allow(unused_variables, unused_mut))]
 pub(super) fn validate_index_and_project_loaded_terrain_chunks(
     mut commands: Commands,
     asset_server: Res<AssetServer>,
@@ -40,8 +53,14 @@ pub(super) fn validate_index_and_project_loaded_terrain_chunks(
     authored_materials: Res<Assets<MaterialAsset>>,
     graphics_settings: Res<GraphicsSettings>,
     mut effect_pass_materials: ResMut<Assets<EffectPassMaterial>>,
+    #[cfg(target_os = "android")]
+    mut standard_materials: ResMut<Assets<StandardMaterial>>,
     mut effect_uniform_buffers: ResMut<Assets<ShaderBuffer>>,
     mut terrain_index: ResMut<TerrainIndex>,
+    time: Res<Time<Real>>,
+    // When each chunk first asked to be composited. Only used to bound how long
+    // a chunk may wait for its textures before it is given up on.
+    mut pending_seconds: Local<bevy::platform::collections::HashMap<Entity, f32>>,
     chunks: Query<
         (Entity, &TerrainChunk),
         (Without<TerrainRenderChunk>, Without<TerrainChunkRejected>),
@@ -66,16 +85,26 @@ pub(super) fn validate_index_and_project_loaded_terrain_chunks(
             wait_or_reject(asset.lowered_terrain_model().id().untyped());
             continue;
         };
-        let Some(terrain_material) = authored_materials.get(asset.terrain_effect_material()) else {
-            wait_or_reject(asset.terrain_effect_material().id().untyped());
-            continue;
+        #[cfg(target_os = "android")]
+        let terrain_effect_passes: Vec<EffectPassMaterial> = {
+            // The authored terrain material cannot compile on Android (the D3D9
+            // shader compilers are stubs), so an empty pass list feeds the
+            // unlit fallback below without rejecting every chunk.
+            let _ = &authored_materials.get(asset.terrain_effect_material());
+            Vec::new()
         };
-        let Some(terrain_effect_passes) = terrain_material
-            .evaluated_pass_material_assets_for_effect_quality(graphics_settings.effects)
-            .iter()
-            .map(|handle| effect_pass_materials.get(handle).cloned())
-            .collect::<Option<Vec<_>>>()
+        #[cfg(not(target_os = "android"))]
+        let Some(terrain_effect_passes) = authored_materials
+            .get(asset.terrain_effect_material())
+            .and_then(|terrain_material| {
+                terrain_material
+                    .evaluated_pass_material_assets_for_effect_quality(graphics_settings.effects)
+                    .iter()
+                    .map(|handle| effect_pass_materials.get(handle).cloned())
+                    .collect::<Option<Vec<_>>>()
+            })
         else {
+            wait_or_reject(asset.terrain_effect_material().id().untyped());
             continue;
         };
         let Some(chunk_cells) = asset.terrain_chunk_cells_per_side() else {
@@ -120,6 +149,11 @@ pub(super) fn validate_index_and_project_loaded_terrain_chunks(
             .and_then(|mesh| mesh.primitives.first())
             .map(|primitive| primitive.mesh.clone())
         else {
+            bevy::log::warn!(
+                coord = ?chunk.coord,
+                mesh = mesh_name.as_str(),
+                "terrain chunk names no mesh in the terrain model"
+            );
             commands.entity(entity).insert(TerrainChunkRejected);
             continue;
         };
@@ -127,10 +161,21 @@ pub(super) fn validate_index_and_project_loaded_terrain_chunks(
     }
     let surfaces = {
         let images = &*images;
+        let asset_server = &*asset_server;
         ComputeTaskPool::get().scope(|scope| {
             for (_, chunk, asset, _, _) in &projectable {
-                scope
-                    .spawn(async move { compose_terrain_surface_image(chunk, asset, &[], images) });
+                scope.spawn(async move {
+                    // Composing reads decoded pixels. While any are still
+                    // decoding, do no work at all: the composition would fail
+                    // anyway, and this system runs every frame until it
+                    // succeeds.
+                    if terrain_surface_texture_state(asset, images, asset_server)
+                        != TerrainSurfaceTextureState::Ready
+                    {
+                        return None;
+                    }
+                    compose_terrain_surface_image(chunk, asset, &[], images)
+                });
             }
         })
     };
@@ -138,21 +183,93 @@ pub(super) fn validate_index_and_project_loaded_terrain_chunks(
         projectable.into_iter().zip(surfaces)
     {
         let Some(surface) = surface else {
+            // The surface is composed on the CPU from decoded image bytes. A
+            // texture that is still decoding makes the composition fail, and
+            // rejecting the chunk for that was permanent — nothing ever clears
+            // `TerrainChunkRejected` — so a slow first load removed the whole
+            // zoo floor while buildings and paths drew normally. Wait for the
+            // textures instead, and reject only a real failure or one that
+            // never resolves.
+            let state = terrain_surface_texture_state(&asset, &images, &asset_server);
+            let waiting_seconds = pending_seconds
+                .entry(entity)
+                .or_insert_with(|| time.elapsed_secs());
+            let waited = time.elapsed_secs() - *waiting_seconds;
+            let abandon = state == TerrainSurfaceTextureState::Failed
+                || waited > TERRAIN_SURFACE_TEXTURE_WAIT_SECONDS;
+            if state == TerrainSurfaceTextureState::Pending && !abandon {
+                continue;
+            }
+            let reason = if state == TerrainSurfaceTextureState::Failed {
+                "a surface texture failed to load"
+            } else if abandon {
+                "its surface textures never finished loading"
+            } else {
+                "its authored data describes no composable surface"
+            };
+            bevy::log::warn!(
+                coord = ?chunk.coord,
+                waited_seconds = waited,
+                "terrain chunk rejected: {reason}; the ground would be missing"
+            );
+            commands.entity(entity).insert(TerrainChunkRejected);
             continue;
         };
+        pending_seconds.remove(&entity);
         if let Entry::Occupied(_) = terrain_index.chunks.entry(chunk.coord) {
             commands.entity(entity).insert(TerrainChunkRejected);
             continue;
         }
         terrain_index.chunks.insert(chunk.coord, entity);
         let texture = images.add(surface);
+        // The detail texture only feeds the authored effect pass, which cannot
+        // exist on Android, so a missing one must not hide the ground there.
+        #[cfg(not(target_os = "android"))]
         let Some(detail_texture) = asset
             .texture_image(&asset.canonical_terrain_grid().presentation.detail_texture)
             .cloned()
         else {
+            bevy::log::warn!(
+                coord = ?chunk.coord,
+                "terrain chunk has no detail texture"
+            );
             commands.entity(entity).insert(TerrainChunkRejected);
             continue;
         };
+        #[cfg(target_os = "android")]
+        let _ = asset;
+        #[cfg(target_os = "android")]
+        {
+            // GLES cannot create the effect-pass pipeline, and the authored
+            // terrain material (`Materials/terraindecal.bfmat`) cannot even be
+            // compiled because the D3D9 shader compilers are stubs on Android.
+            // Requiring either would reject every terrain chunk and leave the
+            // ground black. Draw the CPU-composed surface image with an unlit
+            // standard material instead: it is the same grass/rock texture the
+            // authored passes sample, and unlit keeps it visible without the
+            // fixed-function world lighting that also cannot run here.
+            let fallback = standard_materials.add(StandardMaterial {
+                base_color_texture: Some(texture.clone()),
+                unlit: true,
+                ..default()
+            });
+            commands.entity(entity).insert((
+                TerrainRenderChunk,
+                Mesh3d(mesh.clone()),
+                MeshMaterial3d::<StandardMaterial>(fallback),
+                TerrainSurfaceImage(texture),
+                Transform::from_xyz(chunk.origin.x, 0.0, chunk.origin.y),
+                Visibility::Inherited,
+                RenderLayers::layer(TERRAIN_RENDER_LAYER),
+                TerrainCollisionRevision(0),
+                TerrainRenderRevision(0),
+                TerrainDetailProjectionState::default(),
+                TerrainCollisionPending,
+            ));
+            continue;
+        }
+
+        #[cfg(not(target_os = "android"))]
         let Some(projected_terrain_effect_passes) = terrain_effect_passes
             .into_iter()
             .map(|mut pass| {
@@ -173,13 +290,17 @@ pub(super) fn validate_index_and_project_loaded_terrain_chunks(
             commands.entity(entity).insert(TerrainChunkRejected);
             continue;
         };
+        #[cfg(not(target_os = "android"))]
         let mut projected_materials = projected_terrain_effect_passes
             .into_iter()
             .map(|pass| effect_pass_materials.add(pass));
+        #[cfg(not(target_os = "android"))]
         let Some(material) = projected_materials.next() else {
             commands.entity(entity).insert(TerrainChunkRejected);
             continue;
         };
+        #[cfg(not(target_os = "android"))]
+        {
         commands.entity(entity).insert((
             TerrainRenderChunk,
             Mesh3d(mesh.clone()),
@@ -209,6 +330,7 @@ pub(super) fn validate_index_and_project_loaded_terrain_chunks(
                     .expect("the authored terrain effect pass index fits u16")
                     .with_render_stage(AuthoredEffectTransparentRenderStage::TerrainEffects),
             ));
+        }
         }
     }
 }

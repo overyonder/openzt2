@@ -124,9 +124,22 @@ impl ContactSteering {
 
 /// Continuous player-authored local movement axes. This bypasses autonomous
 /// destination planning while present and contains no camera or input state.
-#[derive(Component, Debug, Clone, Copy, Default, PartialEq)]
+#[derive(Component, Debug, Clone, Copy, PartialEq)]
 pub struct DirectLocomotion {
     pub local_axes: Vec2,
+    /// Fraction of the agent's authored maximum speed to travel at. The axes
+    /// only carry a direction, so a walk and a run over the same ground need
+    /// this to differ. One is the authored top speed.
+    pub speed_scale: f32,
+}
+
+impl Default for DirectLocomotion {
+    fn default() -> Self {
+        Self {
+            local_axes: Vec2::ZERO,
+            speed_scale: 1.0,
+        }
+    }
 }
 
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]

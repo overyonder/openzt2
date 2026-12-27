@@ -19,7 +19,9 @@ mod evaluated_d3d9_pass_state_tests;
 #[cfg(test)]
 mod evaluated_d3d9_sampler_state_tests;
 
-use bevy::{pbr::MaterialPlugin, prelude::*, render::storage::ShaderBuffer, shader::Shader};
+#[cfg(not(target_os = "android"))]
+use bevy::pbr::MaterialPlugin;
+use bevy::{prelude::*, render::storage::ShaderBuffer, shader::Shader};
 
 use effect_pass_gpu_data::{
     D3d9FixedFunctionWorldLightContexts, EffectEnvironmentRegisters, EffectPassMaterial,
@@ -33,8 +35,21 @@ pub(super) fn register_effect_pass_material_asset_and_fixed_function_shader(appl
         "../fixed_function.wesl",
         |source, _| Shader::from_wesl(source, "embedded://openzt2/fixed_function.wesl")
     );
+    // The effect-pass bind group declares eight 2D textures, eight cube
+    // textures and two storage buffers in the vertex stage. GLES exposes at
+    // most 16 sampled textures per stage and no vertex storage buffers, so the
+    // layout cannot be created on Android at all. The native D3D9 compilers
+    // are also unavailable there (see d3d9-effects' android_stubs), meaning no
+    // authored effect pass could execute even if the layout fit. Keep the
+    // asset type registered so authored materials and their systems still
+    // load and run, but do not install the render pipeline: effect-pass meshes
+    // are simply not drawn on Android.
+    #[cfg(not(target_os = "android"))]
+    application.add_plugins(MaterialPlugin::<EffectPassMaterial>::default());
+    #[cfg(target_os = "android")]
+    application.init_asset::<EffectPassMaterial>();
+
     application
-        .add_plugins(MaterialPlugin::<EffectPassMaterial>::default())
         .init_resource::<texture_coordinate_animation::AnimatedTextureCoordinateMaterials>()
         .add_systems(
             PostUpdate,
