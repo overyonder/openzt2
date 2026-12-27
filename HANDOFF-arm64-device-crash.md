@@ -58,9 +58,10 @@ Then the Java lines repeat on each retry, and finally the launcher front page te
   vendored (`vendor/bevy_render`, `vendor/bevy_image`, `vendor/bevy_pbr`, ...) before assuming a patch exists.
 - On an x86_64 emulator, an earlier build reached launcher -> splash -> main menu -> Freeform map selection ->
   Alpine map load -> live world with HUD and touch input. The device GPU/driver may hit different limits.
-- `EffectPassMaterial` (D3D9 effect programs from the original game) is stubbed on Android
-  (`crates/d3d9-effects/src/android_stubs.rs`); black terrain / untextured objects in-world are a known,
-  expected gap, not this crash.
+- `EffectPassMaterial` (D3D9 effect programs from the original game) is partially stubbed on Android
+  (`crates/d3d9-effects/src/android_stubs.rs`); black terrain / untextured effect-driven surfaces are a
+  known gap, not this crash. The APK builds, installs, loads textures and runs the game; some animations
+  (globe, animals) are still static.
 - The app needs 4 GB RAM or more.
 
 ## YOUR TASK

@@ -55,16 +55,19 @@ The APK is assembled directly with `aapt2`, `zipalign` and `apksigner`
 
 ## Important limitations
 
-1. **Shader backend is a stub on Android.** The original game's D3D9 effects
-   cannot be translated without porting vkd3d-shader and MojoShader to Android.
-   The app builds, installs and starts, but materials will not render.
-2. **Game files are not bundled.** Zoo Tycoon 2 Ultimate Collection archives
+1. **Shader backend is partially stubbed on Android.** The original game's D3D9
+   effects cannot be fully translated without porting vkd3d-shader and
+   MojoShader to Android, so effect-driven materials can still appear
+   untextured/black. The APK builds, installs, loads textures and runs
+   in-world.
+2. **Some animations are static**, including the globe and animals.
+3. **Game files are not bundled.** Zoo Tycoon 2 Ultimate Collection archives
    must be supplied separately; without them the app shows the missing-content
    screen. On Android there is no file picker wired up yet.
-3. **Touch UI is not adapted.** Bevy's `touch` feature is enabled, but the
+4. **Touch UI is not fully adapted.** Bevy's `touch` feature is enabled, but the
    authored desktop UI is not laid out for phone screens.
 
-This is a buildable, installable milestone, not a fully working mobile game.
+This is a working but incomplete mobile port.
 
 ## Packaging rules that matter
 
