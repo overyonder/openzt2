@@ -42,7 +42,7 @@ pub(super) fn apply_authored_grid_record_to_bevy_node_layout(
                 node.row_gap = px(row_gap);
                 // An unbounded source grid with no authored extent on its
                 // packing axis is content-sized. Tree-row fragments use
-                // `h=0, rows=-1` for exactly this contract. Fixed-size list
+                // `h=0, rows=-1` to size themselves this way. Fixed-size list
                 // viewports also use `rows=-1`, so retain a non-zero authored
                 // extent rather than turning the viewport into its contents.
                 match direction {
@@ -109,7 +109,7 @@ pub(super) fn apply_authored_grid_record_to_bevy_node_layout(
         .and_modify(move |mut authored| authored.set_authored_display(display));
 }
 
-/// Enables Bevy's canonical scroll axis for a list's authored packing direction.
+/// Enables scrolling along the list's authored packing direction.
 ///
 /// `clipchildren` describes the non-scrolling axis. A list additionally owns a
 /// `ScrollPosition`, so leaving both axes at `OverflowAxis::Clip` makes wheel

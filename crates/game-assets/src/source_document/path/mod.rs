@@ -1,6 +1,6 @@
 use std::{borrow::Borrow, fmt, ops::Deref, path::Path};
 
-/// A canonical path inside an original content archive.
+/// A normalized path inside an original content archive.
 ///
 /// ZT2 archives use case-insensitive, slash-separated paths. Construction
 /// normalizes Windows separators, repeated separators, leading separators and

@@ -1,4 +1,4 @@
-//! Deduplicated insertion, and default construction for photo evidence data.
+//! Creates photo subject records and inserts them without duplicates.
 
 use bevy::prelude::{Entity, IVec3};
 

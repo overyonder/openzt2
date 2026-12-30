@@ -15,7 +15,7 @@ pub fn convert_finite_world_position_to_topology_cell(
         })
 }
 
-/// Tests one cell against the canonical sorted region storage.
+/// Looks for one cell in the sorted region cells.
 pub fn sorted_topology_cells_contain_cell(
     sorted_topology_cells: &[IVec2],
     topology_cell: IVec2,
@@ -25,7 +25,7 @@ pub fn sorted_topology_cells_contain_cell(
         .is_ok()
 }
 
-/// Tests whether any canonical region cell intersects an inclusive cell rectangle.
+/// Tests whether any region cell intersects an inclusive cell rectangle.
 pub fn topology_cells_overlap_inclusive_bounds(
     topology_cells: &[IVec2],
     inclusive_topology_bounds: IRect,

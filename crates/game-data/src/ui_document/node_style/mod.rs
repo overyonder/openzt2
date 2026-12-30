@@ -17,7 +17,7 @@ pub enum UiTextAlignment {
     Justified,
 }
 
-/// Closed system-font vocabulary evidenced by the shipped UI documents.
+/// System-font names used by the shipped UI documents.
 ///
 /// This is presentation policy, not an asset identity: the original content
 /// contains no font payload and the runtime delegates discovery, fallback,

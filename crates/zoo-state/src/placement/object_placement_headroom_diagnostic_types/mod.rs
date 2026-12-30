@@ -39,7 +39,7 @@ pub struct ObjectPlacementBlockingHeadroomRay {
     pub exemption: ObjectPlacementTerrainExemptionObservation,
 }
 
-/// Scalar lookup results captured during the authoritative ray call.
+/// Scalar lookup results captured during the placement raycast.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ObjectPlacementTerrainExemptionObservation {
     pub lookup_stage: &'static str,

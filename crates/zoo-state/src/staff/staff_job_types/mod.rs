@@ -34,7 +34,7 @@ pub struct TankCleaningRequestSite {
 #[derive(Component, Debug, Clone, PartialEq, Eq)]
 pub struct StaffJobBehaviorTask {
     pub document: Handle<BehaviorDocumentAsset>,
-    /// Canonical source declaration identity; indexes can change on asset reload.
+    /// Source declaration ID; indexes can change on asset reload.
     pub task: AssetId,
     pub declaration_index: usize,
     /// Identity of the task started for this claim. Retained through terminal

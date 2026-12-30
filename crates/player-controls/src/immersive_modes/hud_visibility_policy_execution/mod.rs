@@ -118,7 +118,7 @@ pub(super) fn hide_ingame_hud_while_requested_immersive_mode_is_active_and_resto
             (true, Some(_)) => {
                 // Selection and catalogue projection can request visibility
                 // again while the mode remains active. This presentation
-                // policy runs after UI projection and remains authoritative.
+                // policy runs after UI projection so the HUD stays hidden.
                 current_visibility.set_if_neq(Visibility::Hidden);
             }
             (false, None) => {}

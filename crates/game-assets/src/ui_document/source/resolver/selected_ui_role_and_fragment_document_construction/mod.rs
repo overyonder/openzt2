@@ -1,4 +1,4 @@
-//! Construction of role-owned and fragment-owned canonical lowerer inputs.
+//! Builds conversion inputs for UI roles and fragments.
 
 use std::collections::{BTreeMap, BTreeSet};
 

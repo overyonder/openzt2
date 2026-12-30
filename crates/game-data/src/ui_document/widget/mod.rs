@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Deserialize, Serialize, Clone, Debug, PartialEq)]
 pub enum UiWidgetRecord {
     Plain,
-    /// One source-authored surface chooser embedded by a canonical biome
+    /// One source-authored surface chooser embedded by a biome
     /// definition and composed into the in-game terrain panel during asset loading.
     BiomePanel {
         biome: AssetId,
@@ -62,7 +62,7 @@ pub enum UiWidgetRecord {
         filters: Vec<AssetId>,
     },
     /// Source-authored `ZTAdoptionPanel`: a dynamic presentation over the
-    /// canonical species catalogue, using the authored adoption-row fragment.
+    /// species catalogue, using the authored adoption-row fragment.
     AdoptionList {
         grid: UiGridRecord,
         row_document: AssetId,

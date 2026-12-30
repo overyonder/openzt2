@@ -86,7 +86,7 @@ fn transport_circuit_endpoint_is_available_for_track_connection(
     })
 }
 
-/// Applies construction topology intents directly to the canonical edge
+/// Applies construction topology requests directly to the edge
 /// component. A successful edit closes the circuit until normal circuit
 /// validation explicitly reopens it.
 pub(super) fn apply_transport_station_and_track_topology_mutation_requests(

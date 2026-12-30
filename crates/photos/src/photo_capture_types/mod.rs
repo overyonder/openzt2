@@ -1,4 +1,4 @@
-//! Data used by photo capture, screenshot capture, and captured evidence.
+//! Data for photo capture, screenshots, and recorded subjects.
 
 use bevy::prelude::*;
 use openzt2_game_data::{species::LifeStage, AssetId as DomainAssetId};

@@ -1,4 +1,4 @@
-//! Selected UI source resolution, canonical result selection, and lowering.
+//! Resolves selected UI sources and converts the results for runtime use.
 
 use std::collections::BTreeMap;
 

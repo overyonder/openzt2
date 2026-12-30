@@ -45,7 +45,7 @@ pub struct TerrainWaterBubbleEmitter {
     pub remaining_seconds: f32,
 }
 
-/// A derived emission volume; terrain membership and source rows remain authoritative.
+/// Emission volume derived from terrain membership and source rows.
 #[derive(Clone, Copy, Debug)]
 pub struct TerrainWaterSuspensionVolume {
     pub origin: Vec3,

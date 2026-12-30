@@ -25,7 +25,7 @@ impl UiAuthoredToggleGroupSelectionPolicy {
 /// Projects an authored toggle-set press into the presentation-only selected
 /// facts of its direct children.
 ///
-/// A selected binding marks the bound domain as authoritative. Camera-view
+/// A selected binding leaves selection changes to the bound domain. Camera-view
 /// radios request their authored On action; other bound groups are skipped.
 /// UI never writes a bound member's selected fact speculatively.
 pub(super) fn apply_authored_toggle_group_selection_transitions_from_presses(

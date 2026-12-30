@@ -479,7 +479,7 @@ pub(super) fn lower_node(
             if format.starts_with("openzt2:money:") {
                 authored_ui_node_property_binding_resolution::resolve_authored_money_format_localization_key(format, "positive")
             } else {
-                // Localization identifiers are canonical record keys; authored
+                // Localization identifiers use normalized record keys; authored
                 // spellings such as `Tutoriallabels:textformat` are not.
                 AssetId::from_key(&crate::source_document::source_document_semantic_name::canonicalize_source_document_record_key(format))
             }

@@ -1,4 +1,4 @@
-//! Lowering of authored entity-fact modification actions into canonical modifications.
+//! Converts entity-fact modification actions into runtime modifications.
 
 use std::io;
 

@@ -3,7 +3,7 @@ use bevy::prelude::*;
 use std::collections::BTreeMap;
 
 /// Pathfinding graph derived from the selected terrain grid and refreshed
-/// from authoritative terrain samples after edits.
+/// from terrain samples after edits.
 #[derive(Debug)]
 pub struct TerrainDerivedNavigationGraph {
     pub terrain_cell_size_centimetres: u16,

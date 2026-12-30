@@ -1,4 +1,4 @@
-//! Canonical lowering inputs produced by selected UI source resolution.
+//! Resolved UI source inputs ready for conversion.
 
 use super::super::lower::authored_ui_document_lowering::AuthoredUiDocument;
 

@@ -1,4 +1,4 @@
-//! Lowering of authored source values to canonical UI identifiers and help records.
+//! Converts source values into UI identifiers and help records.
 
 use crate::source_document::ui::model::SourceUiHelp;
 use openzt2_game_data::ui_document::node::UiNodeHelpDefinition;
@@ -11,7 +11,7 @@ pub(super) fn lower_optional_authored_semantic_key_to_asset_id(value: Option<&st
         .unwrap_or_default()
 }
 
-/// Object definitions are keyed by their canonical record key, so an event
+/// Object definitions use lowercase record keys, so an event
 /// naming `DonationBox_df` selects the `donationbox_df` definition.
 pub(super) fn lower_optional_authored_object_key_to_asset_id(value: Option<&str>) -> AssetId {
     value

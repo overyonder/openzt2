@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-/// One canonical end-of-update fame value for a zoo calendar month.
+/// One end-of-update fame value for a zoo calendar month.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FameHistorySample {
     pub month_index: u32,
@@ -29,7 +29,7 @@ impl FameHistory {
         self.samples.clear();
     }
 
-    /// Replaces the canonical series after persistence has decoded a saved section.
+    /// Replaces the series after decoding a saved section.
     /// Invalid or duplicate month indexes leave the current series untouched.
     pub fn replace_saved(&mut self, samples: Vec<FameHistorySample>) -> bool {
         if !samples

@@ -260,7 +260,7 @@ struct RecordShard {
         Option<openzt2_game_data::world_definitions::animal_health::DiseaseExposurePolicy>,
 }
 
-/// Bind resolved source documents into the canonical per-document domain records.
+/// Converts resolved source documents into per-document game records.
 ///
 /// The caller must have resolved archive precedence. Source-level `extends`,
 /// `base`, `parentType`, `inherit`, and `template` links are followed here.
@@ -783,7 +783,7 @@ fn bind_record_shard(
     }
     let record_object = AssetId::from_key(&canonicalize_source_document_record_key(record.key));
     let tables = &mut shard.tables.document;
-    // Record keys are canonical; scripts need the authored `binderType` spelling.
+    // Record keys are normalized; scripts need the original `binderType` spelling.
     let binder_type = record
         .source_document_element()
         .attribute_named_any(&["binderType"])

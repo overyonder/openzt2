@@ -398,7 +398,7 @@ mod slider_template_tests {
 }
 
 /// Blue Fang authored scalable panels as a convenience template containing
-/// nine static children. The owned UI contract stores the same object in the
+/// nine static children. We store the same panel in the
 /// shape Bevy consumes: one image, one source rectangle and four slice insets.
 /// Keeping the nine source children would make layout rounding and scheduling
 /// observable and needlessly multiply ECS entities.

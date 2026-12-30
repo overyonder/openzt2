@@ -90,7 +90,7 @@ pub(super) fn advance_transport_vehicles_along_canonical_track_segments(
             vehicle_velocity.0 = Vec3::ZERO;
             continue;
         }
-        // User-driven transport remains constrained to its canonical track.
+        // User-driven transport stays on its track.
         // Positive throttle follows the circuit-facing direction and negative
         // throttle retreats along the same edge.
         let moving_in_reverse = authored_reverse_direction ^ requested_throttle.is_sign_negative();

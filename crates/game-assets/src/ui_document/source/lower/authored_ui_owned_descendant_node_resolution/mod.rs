@@ -1,4 +1,4 @@
-//! Resolution of authored descendant names to canonical UI node identities.
+//! Finds UI node IDs from authored descendant names.
 
 use crate::source_document::ui::model::SourceUiNode;
 use crate::ui_document::source::lower::authored_ui_node_tree_lowering::BuildOutput;

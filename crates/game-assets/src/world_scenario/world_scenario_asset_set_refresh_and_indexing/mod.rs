@@ -121,7 +121,7 @@ pub fn index_loaded_world_scenario_assets_by_identifier(
                 .get(&scenario.handle)
                 .and_then(|asset| asset.document.scenarios.first())
             {
-                // Objectives retain the goal document's canonical scenario ID;
+                // Objectives retain the goal document's scenario ID;
                 // campaign selection addresses the same document by its alias.
                 scenario_records.insert(
                     record.id,

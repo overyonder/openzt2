@@ -1,4 +1,4 @@
-//! Blue Fang visual inheritance and canonical style and visual-state lowering.
+//! Resolves Blue Fang visual inheritance into styles and visual states.
 
 use crate::source_document::ui::model::{
     SourceUiAspect, SourceUiFont, SourceUiHitPolicy, SourceUiNamedVisual, SourceUiNode,

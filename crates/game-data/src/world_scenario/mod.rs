@@ -1,4 +1,4 @@
-//! Immutable world, starting-zoo, scenario, challenge, and photo contracts.
+//! Immutable records for worlds, starting zoos, scenarios, challenges, and photos.
 
 mod document_queries;
 mod scenario_flag_operations;

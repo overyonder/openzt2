@@ -48,7 +48,7 @@ struct NativeTerrainWaterPendingImpactWave {
 
 #[derive(Message, Clone, Copy, Debug)]
 pub struct ActivateTerrainWaterImpactWave {
-    /// Canonical source-region entity.
+    /// Source-region entity.
     pub surface: Entity,
     /// Z-up horizontal coordinates: Bevy world `(x, -z)`.
     pub source_position: Vec2,
@@ -57,7 +57,7 @@ pub struct ActivateTerrainWaterImpactWave {
 
 #[derive(Message, Clone, Copy, Debug)]
 pub struct WaterSurfaceSpraySample {
-    /// Canonical source-region entity.
+    /// Source-region entity.
     pub surface: Entity,
     /// Z-up horizontal coordinates: Bevy world `(x, -z)`.
     pub source_position: Vec2,
@@ -69,7 +69,7 @@ pub struct WaterSurfaceSpraySample {
 
 #[derive(Message, Clone, Copy, Debug)]
 pub struct WaterSurfaceWakeSample {
-    /// Canonical source-region entity.
+    /// Source-region entity.
     pub surface: Entity,
     /// Position and heading in Z-up horizontal coordinates.
     pub source_position: Vec2,

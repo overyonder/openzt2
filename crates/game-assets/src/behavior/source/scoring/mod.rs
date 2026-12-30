@@ -1,4 +1,4 @@
-//! Conversion of authored behavior evaluation attributes into canonical scores.
+//! Converts behavior evaluation attributes into scores.
 
 use std::io;
 

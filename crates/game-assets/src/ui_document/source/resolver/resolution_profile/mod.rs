@@ -142,7 +142,7 @@ impl SelectedUiSourceResolutionProfile {
             profile.interaction_mode_path = None;
         }
         // Every primary document must retain the authored names which open
-        // the other canonical roles. The destination documents remain
+        // the other UI roles. The destination documents remain
         // demand-loaded; these declarations only let source events such as
         // `UI_CHILD photoalbum_layout -> UI_SHOW` lower to a typed role
         // transition instead of a nonexistent local-node mutation.

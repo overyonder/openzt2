@@ -305,7 +305,7 @@ fn advance_ground_path_surface_direction_cell(
 
 /// Native surface records use the square's grid corner, not the directional
 /// decal centre. All four directions share it; an advanced direction belongs
-/// to the adjacent square. Return the source corner in canonical Bevy XZ cells.
+/// to the adjacent square. Return the source corner in Bevy XZ cells.
 pub(super) fn ground_path_surface_origin_from_source_direction_cell(
     source_cell: IVec3,
     width_centimetres: u16,

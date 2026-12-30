@@ -245,7 +245,7 @@ pub(super) fn apply_authored_guest_behavior_fact_modifications(
                 departure_points.0 = departure_points.0.saturating_add(authored_delta);
                 continue;
             }
-            // Native needs are pressure percentages; canonical guest components
+            // Native needs are pressure percentages; guest components
             // are wellness permille, as in their source initialization and decay.
             let delta = authored_delta.saturating_mul(-10);
             let (value, residual) = match modification.modified_fact {

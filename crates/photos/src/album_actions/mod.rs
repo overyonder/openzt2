@@ -40,7 +40,7 @@ use openzt2_interface_state::ui::authored_ui_action_projection_components::UiPho
 use openzt2_interface_state::ui::authored_ui_activation_contracts::UiNodeActivated;
 
 /// Applies selection emitted by the shipped reusable exposure and album-entry
-/// rows to their canonical album entities. The row components contain only
+/// rows to their album entities. The row components contain only
 /// entity references; photo images, names, membership, and active selection
 /// remain owned by the photo/album entities themselves.
 pub(super) fn select_photo_storage_entity_from_authored_row_activation(

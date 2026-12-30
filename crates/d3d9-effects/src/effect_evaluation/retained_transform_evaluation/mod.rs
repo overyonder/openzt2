@@ -80,7 +80,7 @@ pub struct D3d9PreshaderInstruction {
     pub operands: Box<[D3d9PreshaderOperand]>,
 }
 
-/// A fixed transform's compiled expression and its canonical FX parameter indices.
+/// A fixed transform's compiled expression and its FX parameter indices.
 /// Keeps the native program alive after the initial evaluated commands are copied.
 #[derive(Clone, Debug)]
 pub struct RetainedD3d9TransformExpression {

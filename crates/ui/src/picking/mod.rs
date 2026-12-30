@@ -1,4 +1,4 @@
-//! Original alpha-aware picking over Bevy's canonical UI stack.
+//! Original alpha-aware picking over Bevy's UI stack.
 
 use bevy::{
     camera::RenderTarget,

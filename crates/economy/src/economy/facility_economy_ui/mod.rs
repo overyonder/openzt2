@@ -91,7 +91,7 @@ pub(super) fn route_selected_facility_economy_ui_actions(
     }
 }
 
-/// Reflects the selected facility's authoritative maintenance schedule onto
+/// Reflects the selected facility's maintenance schedule onto
 /// every authored option action. No copied schedule-row model is retained.
 pub(super) fn project_selected_facility_maintenance_schedule_options(
     documents: Res<Assets<UiDocumentAsset>>,

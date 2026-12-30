@@ -78,8 +78,8 @@ pub fn project_document(
     // constructed and keeps that choice for the lifetime of the projected
     // Bevy subtree. `RandomState` supplies a process-randomized seed without a
     // retained skin manager or another gameplay random stream. The capture
-    // harness may provide an explicit candidate index for reproducible visual
-    // evidence.
+    // harness may provide an explicit candidate index for reproducible
+    // screenshots.
     let image_selection_index = image_selection_index.unwrap_or_else(|| {
         RandomState::new().hash_one((data.id.0, request.owner.to_bits())) as usize
     });

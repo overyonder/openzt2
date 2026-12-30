@@ -102,7 +102,7 @@ pub(super) fn set_authored_scenario_goal_panel_row_counts(
     }
 }
 
-/// Connects each authored row to its canonical objective and status visual.
+/// Connects each authored row to its objective and status visual.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn connect_authored_scenario_goal_rows_to_live_objectives(
     mut commands: Commands,

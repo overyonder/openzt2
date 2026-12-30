@@ -722,9 +722,8 @@ pub(crate) fn apply_authored_ui_presentation_actions_to_projected_bevy_tree(
                         }
                     }
                 }
-                // The source action and resolved asset identity remain
-                // canonical. No presentation owner currently resolves that
-                // identity into the target's Bevy image handle.
+                // The source action retains the resolved asset ID, but nothing yet maps
+                // it to the target's Bevy image handle.
                 UiPresentationAction::SetTargetNodeImageOverride { .. } => {}
                 UiPresentationAction::SetTargetNodeModal { target_node, modal } => {
                     let target_node = openzt2_game_data::AssetId(target_node.0);
@@ -953,9 +952,9 @@ pub(crate) fn apply_authored_ui_presentation_actions_to_projected_bevy_tree(
                         });
                     }
                 }
-                // The source action remains canonical. No query
-                // procedure or result consumer exists yet, so projecting an
-                // unread persistent marker would invent completed behavior.
+                // The source action is retained, but no query
+                // procedure or result handler exists yet. An unused
+                // persistent marker would not implement the query.
                 UiPresentationAction::MarkTargetNodeForQuery { .. } => {}
                 UiPresentationAction::HideOwningDocument
                 | UiPresentationAction::HideOwningDocumentAfterAlertAcknowledgement

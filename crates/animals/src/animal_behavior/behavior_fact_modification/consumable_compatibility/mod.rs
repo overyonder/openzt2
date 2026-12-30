@@ -74,7 +74,7 @@ impl AnimalConsumableCompatibility<'_, '_> {
         }) else {
             return false;
         };
-        // Nested sets keep the enclosing task's authored species/source contract.
+        // Nested sets use the enclosing task's species and source restrictions.
         let origin = std::iter::once((&task.document, task.declaration, task.phase, task.program))
             .chain(task.stack.iter().rev().map(|frame| {
                 (
@@ -121,7 +121,7 @@ impl AnimalConsumableCompatibility<'_, '_> {
                 BehaviorCandidateRole::Object => false,
             },
             // Creation qualifiers include initial need thresholds. They are not
-            // completion conditions; only the type contract is revalidated here.
+            // completion conditions; only the type restrictions are checked again here.
             |_, _| true,
         )
     }

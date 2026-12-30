@@ -2,7 +2,7 @@ use bevy::platform::collections::HashMap;
 use bevy::prelude::*;
 
 /// Derived acceleration for occupied footprint cells. Placed-object components
-/// remain authoritative and reconstruct this resource after loading.
+/// store the placements used to rebuild this resource after loading.
 #[derive(Resource, Debug, Default)]
 pub struct PlacedObjectFootprintOccupancyIndex {
     occupied_cells: HashMap<IVec2, PlacedObjectCellOccupants>,

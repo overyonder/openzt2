@@ -1,4 +1,4 @@
-//! Loaded canonical terrain data and its typed Bevy dependency handles.
+//! Loaded terrain data and Bevy handles for its dependencies.
 
 use std::{collections::HashMap, io};
 

@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-/// Camera-dependent water presentation; region entities remain authoritative.
+/// Camera-dependent water presentation derived from region entities.
 #[derive(Resource, Default)]
 pub struct TerrainWaterViewState {
     camera_position: Option<Vec3>,

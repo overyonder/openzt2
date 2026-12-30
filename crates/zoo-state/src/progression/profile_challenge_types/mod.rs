@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-/// Zoo-local cumulative births carrying the canonical endangered marker.
+/// Cumulative births in this zoo carrying the endangered marker.
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct TotalEndangeredAnimalBirthCount(pub u32);
 

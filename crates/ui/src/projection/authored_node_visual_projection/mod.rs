@@ -237,7 +237,7 @@ pub(super) fn project_authored_node_visuals_into_bevy_presentation(
         );
         // File- and directory-skin selections replace an authored visual whose
         // source image is intentionally empty. Source lowering has already reduced
-        // the source skin to one canonical texture identity; use that identity
+        // the source skin to one texture ID; use that ID
         // for the visual layer instead of dropping it merely because this node
         // has explicit normal/highlighted state rows.
         let authored_image = AssetId(visual.image.0);

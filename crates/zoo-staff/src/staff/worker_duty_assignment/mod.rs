@@ -21,7 +21,7 @@ use super::{
 /// Applies the original maintenance-worker default: an absent authored task
 /// assignment list means that every maintenance duty is enabled.
 ///
-/// The four duty components remain the authoritative live assignment facts.
+/// The four duty components store the current assignments.
 /// This projection runs once for a newly identified or hired staff entity and
 /// does not overwrite later player changes.
 pub(super) fn enable_every_maintenance_worker_duty_for_new_staff_by_default(

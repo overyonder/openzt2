@@ -206,7 +206,7 @@ pub(super) fn hydrate_object_placement_preview_prefab_render_tree(
                 PrefabModelTint(Color::WHITE),
             ));
             // Native model scenes do not embed the animal's BFM. Attach its
-            // canonical initial pose before the animationless glTF can settle.
+            // initial pose before the animationless glTF can settle.
             let matched_variant = species.and_then(|species| {
                 species_variant_for_placement_preview_model(
                     species,

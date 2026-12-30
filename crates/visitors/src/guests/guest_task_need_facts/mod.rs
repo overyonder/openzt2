@@ -1,4 +1,4 @@
-//! Borrowed guest needs and the shared BFAI trigger/cessation contract.
+//! Borrows guest needs for BFAI trigger and cessation checks.
 
 use bevy::{ecs::query::QueryData, prelude::*};
 use openzt2_game_data::{

@@ -13,7 +13,7 @@ pub enum UiNodePropertyBinding {
     SelectionState(UiBooleanPropertyBindingSource),
     TranquilizerHeadsUpDisplaySlot(UiTranquilizerHeadsUpDisplaySlotBinding),
     ShellPresentationSlot(UiShellPresentationSlotBinding),
-    /// Visibility follows the canonical simulation pause fact. Source lowering
+    /// Visibility follows the simulation pause state. Source lowering
     /// derives this from authored pause/show and unpause/hide action pairs.
     SimulationPausedVisibility,
 }

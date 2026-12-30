@@ -1,4 +1,4 @@
-//! Requested animal spawn identity, outcome, and failure contracts.
+//! Animal spawn requests and their success or failure messages.
 
 use bevy::prelude::*;
 use openzt2_game_data::{species::Sex, AssetId};

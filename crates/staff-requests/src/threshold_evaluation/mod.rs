@@ -202,7 +202,7 @@ pub(super) fn bind_staff_request_rows_on_definition_change(
     }
 }
 
-/// Reconciles once when the canonical definition revision changes. Removed
+/// Reconciles once when the definition revision changes. Removed
 /// rows cancel their exact existing jobs before their primitive state is
 /// discarded; retained rows preserve only their previous samples.
 pub(super) fn reconcile_staff_request_rows_on_definition_revision(

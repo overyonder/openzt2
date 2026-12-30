@@ -4,7 +4,7 @@ use openzt2_world_state::world_spawn::world_membership_types::WorldMember;
 
 use super::{staff_assignment_types::StaffAssignment, staff_employment_types::Staff};
 
-/// Removes dead world relationships from the canonical assignment component.
+/// Clears deleted targets from the assignment component.
 ///
 /// Assignment targets are restrictions, not ownership handles. Deleting an
 /// area or target makes the worker generally available again.

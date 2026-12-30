@@ -1,4 +1,4 @@
-//! Component tables project live entities and the canonical creations reserved by
+//! Component tables expose live entities and creations reserved by
 //! the current invocation. Every reference retains its actual ECS identity.
 use super::{
     scenario_lua_entity_commands::{PendingEntityOperations, ScenarioEntityCommand},
@@ -622,7 +622,7 @@ pub(super) fn create_world_manager<'scope, 'env: 'scope>(
             {
                 return Err(mlua::Error::runtime("cannot name an absent entity"));
             }
-            // Scripted creations already carry their canonical generated Name.
+            // Scripted creations already carry their generated Name.
             if !pending.borrow().spawns.iter().any(|v| v.entity == entity) {
                 pending
                     .borrow_mut()

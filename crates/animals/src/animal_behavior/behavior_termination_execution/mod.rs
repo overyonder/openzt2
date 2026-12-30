@@ -97,7 +97,7 @@ pub(super) fn hide_animals_after_authored_removal_period(
 ) {
     for (animal, removal) in &animals {
         if clock.tick >= removal.0 {
-            // Keep the canonical identity for genealogy and death-event consumers.
+            // Keep the entity so genealogy and death events can still refer to it.
             commands
                 .entity(animal)
                 .insert(Visibility::Hidden)

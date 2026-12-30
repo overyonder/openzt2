@@ -1,4 +1,4 @@
-//! Blue Fang widget lowering into canonical UI widget records.
+//! Converts Blue Fang widgets into UI widget records.
 
 use crate::source_document::ui::model::{SourceUiDragAxis, SourceUiNode, SourceUiWidgetData};
 use crate::ui_document::source::lower::authored_ui_asset_dependency_resolution::{
@@ -78,7 +78,7 @@ pub(super) fn lower_source_ui_widget_to_canonical_widget_record(
         SourceUiWidgetData::Plain => UiWidgetRecord::Plain,
         // No core archive authors a standalone UIAnimation widget. The parser
         // retains it for mod compatibility; its behavior lowers into the
-        // node's canonical animation record rather than a parallel widget.
+        // node's animation record rather than a separate widget.
         SourceUiWidgetData::Animation(_) => UiWidgetRecord::Plain,
         SourceUiWidgetData::Layout(grid) => UiWidgetRecord::Grid(grid_record(grid)),
         SourceUiWidgetData::Button(button) => UiWidgetRecord::Button(button_record(button)),

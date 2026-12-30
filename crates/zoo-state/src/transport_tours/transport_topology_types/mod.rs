@@ -19,11 +19,11 @@ pub struct DetachTransportStationRequest {
     pub station: Entity,
 }
 
-/// Attaches one already-placed track entity to two canonical topology
+/// Attaches one already-placed track entity to two topology
 /// endpoints. Endpoints are either authored stations or track junctions.
 ///
 /// The transport construction transaction owns the track entity lifetime. This
-/// intent owns only the canonical topology mutation that makes it a circuit
+/// request only changes topology to make the track a circuit
 /// edge.
 #[derive(Message, Debug, Clone, PartialEq)]
 pub struct ConnectTransportTrackRequest {
@@ -104,7 +104,7 @@ pub struct TransportStation {
     pub occupied: u16,
 }
 
-/// A canonical junction between committed track segments.
+/// A junction between placed track segments.
 ///
 /// Its ordinary `GlobalTransform` owns the world position. The marker carries
 /// no copied path or transport-definition data.

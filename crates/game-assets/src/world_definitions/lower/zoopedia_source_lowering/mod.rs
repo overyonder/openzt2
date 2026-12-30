@@ -32,7 +32,7 @@ pub(super) fn bind_zoopedia(
 }
 
 /// Lowers the original BFHelpComponent's additive BFHelpEntry documents into the
-/// existing canonical Zoopedia table.  Entry documents are application data
+/// existing Zoopedia table. Entry documents are application data
 /// despite their historical UI/ path; no source tree survives lowering.
 pub(super) fn bind_zoopedia_entries(
     documents: &[OrderedSourceDocument],

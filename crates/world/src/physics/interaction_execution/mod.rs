@@ -41,7 +41,7 @@ pub(super) fn synchronize_derived_moving_components_from_changed_avian_velocitie
     }
 }
 
-/// Applies validated point impulses only to authoritative dynamic Avian bodies.
+/// Applies validated point impulses only to dynamic Avian bodies.
 pub(super) fn apply_requested_impulses_to_dynamic_avian_bodies(
     mut requests: MessageReader<ApplyPhysicsImpulseRequest>,
     mut bodies: Query<(&RigidBody, Forces)>,

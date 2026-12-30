@@ -19,7 +19,7 @@ use openzt2_zoo_state::construction::construction_tool_and_placement_policy_type
 use openzt2_zoo_state::construction::construction_tool_and_placement_policy_types::SelectConstructionTool;
 
 /// Hands a catalogue purchase to the construction owner only when the selected
-/// canonical definition is an authored object, fence, path, biome, or transport
+/// definition is an authored object, fence, path, biome, or transport
 /// track. Animal adoption, staff, and other catalogue choices remain available
 /// to independent readers. Choosing a locked entry ends the placement begun by
 /// an earlier choice, since the selection has moved on to research.

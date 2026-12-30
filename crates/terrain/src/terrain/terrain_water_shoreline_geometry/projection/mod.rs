@@ -15,7 +15,7 @@ use super::mesh_construction::construct_shoreline_mesh_groups;
 use super::source_geometry::construct_source_region_shoreline_patches;
 use super::ConstructedTerrainShorelineMeshGroup;
 
-/// Derived meshes awaiting material dependencies, on their canonical row owner.
+/// Derived meshes stored on their row entity while material dependencies load.
 #[derive(Component)]
 pub(crate) struct PreparedTerrainShorelineMeshGroups {
     pub(crate) groups: Vec<(Entity, ConstructedTerrainShorelineMeshGroup)>,

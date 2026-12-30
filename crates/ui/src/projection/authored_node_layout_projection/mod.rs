@@ -74,7 +74,7 @@ pub(super) fn apply_authored_node_region_to_bevy_node(
 ) {
     let metric = |value: &UiNodeRegionMetric| match value {
         UiNodeRegionMetric::Pixels(value) => *value,
-        // OUT_TOP is evidenced only on tooltip top strips and resolves to the
+        // OUT_TOP appears only on tooltip top strips and resolves to the
         // owning top edge. Asset loading rejects the three unrecovered spellings.
         UiNodeRegionMetric::OutsideTop => 0.0,
     };

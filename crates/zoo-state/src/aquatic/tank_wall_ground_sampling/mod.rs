@@ -1,4 +1,4 @@
-//! Ground heights under tank walls, read from canonical terrain at topology
+//! Ground heights under tank walls, read from terrain at topology
 //! node cells.
 
 use bevy::ecs::system::SystemParam;

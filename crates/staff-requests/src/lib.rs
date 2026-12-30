@@ -1,4 +1,4 @@
-//! Authored controller requests evaluated against canonical world quantities.
+//! Evaluates authored controller requests against world quantities.
 mod staff_request_state_types;
 mod staff_request_threshold_comparison;
 

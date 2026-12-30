@@ -1,4 +1,4 @@
-//! Canonical behavior target-test execution and authored branch entry.
+//! Runs behavior target tests and enters the selected branch.
 
 use bevy::prelude::*;
 use openzt2_game_data::behavior::{

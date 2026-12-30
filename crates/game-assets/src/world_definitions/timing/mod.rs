@@ -37,7 +37,7 @@ pub(super) enum AuthoredTimekeeperLoweringError {
 ///
 /// Source clock selection and timer objects end at this lowering boundary.
 /// The live world-definition asset retains only the integer fixed-step
-/// contract consumed by Bevy's `FixedUpdate` schedule.
+/// timing used by Bevy's `FixedUpdate` schedule.
 pub(super) fn lower_authored_timekeeper_to_simulation_timing_definition(
     time_scale: f64,
     authored_events: &[AuthoredTimekeeperEvent],

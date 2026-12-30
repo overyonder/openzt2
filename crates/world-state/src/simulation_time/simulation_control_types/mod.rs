@@ -37,7 +37,7 @@ impl SimulationControl {
         let previous = self.paused;
         if let Some(previous_pause) = &mut self.pause_state_before_temporary_ui_hold {
             // Explicit pause requests, including an options overlay's restore,
-            // remain authoritative when the final temporary UI hold ends.
+            // still apply when the final temporary UI hold ends.
             *previous_pause = paused;
         } else {
             self.paused = paused;

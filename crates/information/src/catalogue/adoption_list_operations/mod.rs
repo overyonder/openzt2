@@ -60,7 +60,7 @@ pub(crate) fn apply_authored_adoption_catalogue_tab_initialization(
     };
     // freeform_mode.xml selects buyanimal.xml; challenge/campaign use the
     // limited-offer manager in adoption.xml. Both tabs already belong to the
-    // authored animal document and share the canonical placement consumer.
+    // authored animal document and use the same placement handler.
     let buy_animals = world.mode == WorldSessionMode::Freeform;
     for (table_policy, list_document_owner) in &adoption_lists {
         if *table_policy != UiTablePolicy::AdoptionList
@@ -106,7 +106,7 @@ pub(crate) fn apply_authored_adoption_catalogue_tab_initialization(
 }
 
 /// Selects the first live offer once both the authored adoption surface and
-/// its canonical world inventory exist. Either side can finish loading first.
+/// its world inventory exist. Either side can finish loading first.
 pub(crate) fn select_first_available_species_after_adoption_catalogue_and_offer_inventory_are_both_available(
     adoption_lists: Query<(Ref<UiTablePolicy>, &UiDocumentOwner)>,
     selected_genders: Query<&AnimalCatalogueGender>,
@@ -193,7 +193,7 @@ fn maximum_authored_animal_adoption_offer_slot_count(
         )
 }
 
-/// Projects adoption buttons directly from canonical adoption catalogue rows.
+/// Creates adoption buttons directly from adoption catalogue rows.
 /// Species payload availability does not decide presentation availability.
 pub(crate) fn project_adoption_catalogue_entries_to_authored_rows(
     mut commands: Commands,

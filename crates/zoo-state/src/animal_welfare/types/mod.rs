@@ -134,7 +134,7 @@ adjustment_message!(AdjustHygiene);
 adjustment_message!(AdjustBathroom);
 adjustment_message!(AdjustReproduction);
 
-/// Sets one canonical animal need to an authored Q16 value.
+/// Sets one animal need to an authored Q16 value.
 #[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SetAnimalNeed {
     pub animal: Entity,

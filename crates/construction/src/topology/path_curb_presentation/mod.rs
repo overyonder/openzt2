@@ -142,7 +142,7 @@ pub(crate) fn invalidate_path_curb_presentations_after_topology_or_terrain_chang
 
 /// Projects connected curb segments around the boundary of the current path
 /// occupancy. Segment endpoints remain topology cells, allowing the existing
-/// canonical fence-prefab selector to choose cardinal, diagonal, 90-degree,
+/// fence-prefab selector to choose cardinal, diagonal, 90-degree,
 /// and 135-degree authored families from each ordered endpoint pair.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn hydrate_authored_path_curb_prefab_presentations(

@@ -267,7 +267,7 @@ pub(super) fn placement_hydration_complete(
     };
     let grid_pose = openzt2_zoo_state::placement::object_placement_validation::calculate_authored_object_placement_eighth_turns(placeable, transform)
         .and_then(|turns| openzt2_zoo_state::placement::object_placement_validation::calculate_object_placement_footprint_origin(placeable, transform, turns));
-    // Canonical placement hydration projects only authored grid orientations.
+    // Placement hydration uses only authored grid orientations.
     (grid_pose.is_none() || has_grid_placement)
         && (!object
             .properties

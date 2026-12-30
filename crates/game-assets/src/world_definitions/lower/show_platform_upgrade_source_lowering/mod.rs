@@ -1,4 +1,4 @@
-//! Lowering of authored show-platform upgrade transactions to canonical policy.
+//! Converts show-platform upgrade transactions into runtime rules.
 
 use crate::source_document::ordered_source_document_types::{
     OrderedSourceDocument, OrderedSourceDocumentNode,

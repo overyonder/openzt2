@@ -1,4 +1,4 @@
-//! Typed loading of persisted canonical world documents.
+//! Loads saved world documents as typed assets.
 
 use super::{
     world_scenario_document_asset_and_dependency_handles::{

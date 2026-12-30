@@ -1,4 +1,4 @@
-//! One canonical world-scenario document and its demand-loaded dependencies.
+//! A world-scenario document and its demand-loaded dependencies.
 
 use bevy::prelude::*;
 use openzt2_game_data::{

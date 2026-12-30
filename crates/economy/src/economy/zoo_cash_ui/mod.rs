@@ -29,7 +29,7 @@ use openzt2_ui::authored_ui_text_content_binding::UiTextBinding;
 #[derive(Component, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(super) struct UiCashGrantPendingTransaction;
 
-/// Projects the authoritative zoo account balance into authored cash fields.
+/// Displays the zoo account balance in the authored cash fields.
 /// The String owned by Bevy's Text component is retained across updates.
 pub(super) fn project_zoo_cash_balance_into_authored_ui_text(
     cash: Res<ZooCash>,

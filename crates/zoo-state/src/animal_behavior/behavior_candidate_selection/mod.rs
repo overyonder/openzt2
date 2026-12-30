@@ -1,4 +1,4 @@
-//! Shared candidate ranking over borrowed canonical task records and live facts.
+//! Ranks candidates using borrowed task records and current world values.
 
 use openzt2_game_data::{
     behavior::eligibility::{

@@ -1,4 +1,4 @@
-//! Native purchase-menu field selection over the canonical catalogue.
+//! Selects purchase-menu fields from the catalogue.
 use openzt2_game_data::ui_document::action::UiTrigger;
 
 use std::collections::BTreeMap;

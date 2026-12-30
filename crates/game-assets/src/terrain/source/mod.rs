@@ -1,4 +1,4 @@
-//! Blue Fang terrain source parsing, canonical lowering, and mesh geometry owners.
+//! Parses Blue Fang terrain, converts it for runtime use, and builds meshes.
 
 pub mod blue_fang_terrain_glb_and_domain_lowering;
 pub mod blue_fang_terrain_presentation_source_lowering;

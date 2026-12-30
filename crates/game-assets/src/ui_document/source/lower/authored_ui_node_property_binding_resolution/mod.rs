@@ -1,4 +1,4 @@
-//! Resolution of authored UI node semantics to canonical property bindings.
+//! Maps UI node behavior to property bindings.
 
 use crate::source_document::ui::model::{
     SourceUiEvent, SourceUiField, SourceUiNode, SourceUiWidgetData, SourceUiWidgetKind,
@@ -790,7 +790,7 @@ pub(super) fn lower_authored_ui_node_property_bindings_to_canonical_records(
         }
         // Exact shipped UIMultiIcon in `UI/layout/entityinfo.xml`; its four
         // entries are already lowered by UI lowerer and information supplies only the live
-        // index derived from the canonical waste container.
+        // index derived from the waste container component.
         "trashquantityimagedisplay" => Some(UiIntegerPropertyBindingSource::FacilityTrashLevel),
         _ => None,
     };

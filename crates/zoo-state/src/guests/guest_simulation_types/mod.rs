@@ -53,7 +53,7 @@ guest_need!(GuestRestroom);
 guest_need!(GuestSocial);
 guest_need!(GuestAmusement);
 
-/// Canonical viewanimals deprivation in the authored signed source units.
+/// `viewanimals` deprivation in the authored signed source units.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct GuestViewingNeed {
     pub value_q16: i32,
@@ -72,7 +72,7 @@ impl GuestViewingNeed {
     }
 }
 
-/// Canonical wellness permille plus its fractional Q16 remainder.
+/// Wellness permille plus its fractional Q16 remainder.
 #[derive(Component, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct GuestSatisfaction(pub u16, pub u16);
 
@@ -240,7 +240,7 @@ pub struct GuestViewReactionOrigin {
 #[derive(Component, Default)]
 pub struct GuestViewReactionReceipt(pub u64);
 
-/// Confirms that one reaction reached and mutated its canonical guest.
+/// Reports that one reaction was applied to its guest.
 #[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct GuestReactionApplied {
     pub view_event: Option<GuestViewReactionOrigin>,

@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 use openzt2_game_data::AssetId;
 
-/// Authoritative presentation-independent rating for one station.
+/// Station rating stored independently of its presentation.
 #[derive(Component, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct StationRatingPermille(pub u16);
 

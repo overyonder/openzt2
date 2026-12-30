@@ -168,7 +168,7 @@ fn flatten_offsets_hold_the_press_height_through_drag_commit_undo_and_redo() {
         let cursor = app
             .world_mut()
             .spawn(ConstructionCursor {
-                // The target comes from canonical ground, not this presentation height.
+                // The target comes from the terrain grid, not this displayed height.
                 world: Vec3::new(4.0, 99.0, 4.0),
                 normal: Vec3::Y,
                 over_terrain: true,

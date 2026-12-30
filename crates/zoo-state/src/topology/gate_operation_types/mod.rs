@@ -10,7 +10,7 @@ pub struct Gate {
 }
 
 /// Only the polling clock is live mechanism state. Policy is borrowed from
-/// the canonical fence definition; animation playback owns the gate's pose.
+/// the fence definition; animation playback owns the gate's pose.
 #[derive(Component, Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct GateMechanism {
     pub elapsed_poll_time: std::time::Duration,

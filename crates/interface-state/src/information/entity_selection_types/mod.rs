@@ -29,6 +29,6 @@ pub struct InfoPanel {
 }
 
 /// The entity carried by a projected information-list row. Consumers use the
-/// canonical world entity directly rather than a copied row record.
+/// world entity directly rather than a copied row record.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct InformationEntitySource(pub Entity);

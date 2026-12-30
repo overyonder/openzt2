@@ -1,4 +1,4 @@
-//! Binary encoding of canonical world source documents.
+//! Encodes world source documents in binary form.
 
 use super::world_scenario_document_source::WorldScenarioDocumentSource;
 use openzt2_game_data::world_scenario::WORLD_SCENARIO_VERSION;

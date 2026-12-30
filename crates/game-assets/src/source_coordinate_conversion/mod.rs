@@ -1,4 +1,4 @@
-//! Canonical conversion from Blue Fang's right-handed Z-up space to Bevy's
+//! Converts Blue Fang's right-handed Z-up coordinates to Bevy's
 //! right-handed Y-up space.
 
 use bevy::math::{Mat3, Quat, Vec3};

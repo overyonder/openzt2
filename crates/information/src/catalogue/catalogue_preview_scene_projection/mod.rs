@@ -79,7 +79,7 @@ pub(crate) struct CataloguePreviewRenderable;
 #[derive(Component)]
 pub(crate) struct CataloguePreviewAnimationAttachmentConsidered;
 
-/// Hosts the selected canonical prefab in an isolated Bevy render target used
+/// Hosts the selected prefab in an isolated Bevy render target used
 /// by the authored buy-details panel. The scene is presentation-only: the
 /// selected definition remains the sole catalogue state and no gameplay
 /// entity, physics body, or copied object record is created.

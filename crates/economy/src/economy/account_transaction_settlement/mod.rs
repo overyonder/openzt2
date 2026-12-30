@@ -144,7 +144,7 @@ pub(super) fn settle_requested_account_transactions(
         let settlement = (|| {
             // Authored payments are valid only while the originating instruction
             // still owns the request. Act -> Economy may cross a failure/restart.
-            // Other producers retain their existing settlement contracts.
+            // Requests from other producers do not need this ownership check.
             if let Ok((_, Some(owner), _, _)) = transaction_operations.get(request.operation) {
                 let valid = behavior_tasks
                     .get(owner.actor)

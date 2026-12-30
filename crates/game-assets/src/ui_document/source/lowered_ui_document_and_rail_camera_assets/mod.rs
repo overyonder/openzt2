@@ -1,4 +1,4 @@
-//! Canonical assets produced by one Blue Fang UI source lowering operation.
+//! UI and rail-camera assets produced from one Blue Fang UI source.
 
 use openzt2_game_data::{scene_prefab::ScenePrefabDocument, ui_document::document::UiDocument};
 

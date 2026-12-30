@@ -1,4 +1,4 @@
-//! Detach-created inventory items reserve the canonical container place before
+//! Detach-created inventory items reserve their container slot before
 //! demand-loaded presentation arrives.
 
 use super::*;

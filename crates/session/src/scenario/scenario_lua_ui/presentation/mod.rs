@@ -490,7 +490,7 @@ pub(super) fn apply_scenario_ui_commands(
             NodeOperation::Text(text) => {
                 UiPresentationAction::SetTargetNodeTextLiteral { target_node, text }
             }
-            // Goal rows are already projected from the canonical objective collection.
+            // Goal rows already reflect the objective collection.
             NodeOperation::RefreshGoals | NodeOperation::SelectionMode => continue,
             NodeOperation::MeasureText => continue,
             NodeOperation::Modal(modal) => {

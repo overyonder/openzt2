@@ -1,4 +1,4 @@
-//! Animal adoption selection, placement, payment, and completion contracts.
+//! Messages for animal adoption selection, placement, payment, and completion.
 
 use bevy::prelude::*;
 use openzt2_game_data::{species::Sex, AssetId};

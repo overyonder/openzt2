@@ -6,13 +6,13 @@ use openzt2_game_data::AssetId;
 
 use openzt2_game_assets::ui_document::ui_document_asset_types_and_borrowing_queries::UiDocumentAsset;
 
-/// Retains the canonical document asset which produced one projected UI root.
+/// Retains the document asset which produced one projected UI root.
 #[derive(Component, Debug, Clone)]
 pub struct UiDocumentRoot {
     pub document: Handle<UiDocumentAsset>,
 }
 
-/// Identifies one projected node by its canonical document index and stable id.
+/// Identifies one projected node by its document index and stable id.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct UiNodeId {
     pub index: u32,

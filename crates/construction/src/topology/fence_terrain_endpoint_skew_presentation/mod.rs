@@ -19,7 +19,7 @@ use openzt2_zoo_state::topology::fence_terrain_fitting_diagnostic_types::FenceTe
 use openzt2_zoo_state::topology::fence_terrain_fitting_diagnostic_types::FenceTerrainFittingObservation;
 use openzt2_zoo_state::topology::topology_graph_types::TopologyGrid;
 
-/// Fits each changed fence segment to the terrain heights at its two canonical
+/// Fits each changed fence segment to the terrain heights at its two
 /// topology endpoints. Shipped fence meshes start at local X zero and carry
 /// `BFSkewComponent axis="0"`, so the owner stays at the first endpoint while
 /// two nested Bevy transforms shear local X toward the second endpoint.

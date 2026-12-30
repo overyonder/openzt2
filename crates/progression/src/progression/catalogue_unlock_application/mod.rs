@@ -56,7 +56,7 @@ pub(super) fn apply_catalogue_definition_unlock_requests(
 }
 
 /// Applies the declarative world-definition catalogue unlock relations after
-/// their authoritative progression facts change. The loaded table remains the
+/// their progression values change. The loaded table remains the
 /// sole authored relation; this system mutates only the bounded live unlock
 /// bit set.
 ///

@@ -1,4 +1,4 @@
-//! Canonical interactive-image metadata paired with its cursor-atlas image handle.
+//! Interactive-image metadata and its cursor-atlas image handle.
 
 use bevy::prelude::*;
 use openzt2_game_data::image::{

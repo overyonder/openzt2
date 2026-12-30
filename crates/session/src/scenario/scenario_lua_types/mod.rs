@@ -155,7 +155,7 @@ pub(super) type ScenarioLuaDonationTotalsQuery<'w, 's> = bevy::prelude::Query<
     bevy::prelude::With<openzt2_world_state::world_spawn::world_membership_types::WorldMember>,
 >;
 
-/// World entities and the canonical components exposed to scenario scripts.
+/// World entities and components exposed to scenario scripts.
 pub(super) type ScenarioLuaLiveEntityQuery<'w, 's> = bevy::prelude::Query<
     'w,
     's,

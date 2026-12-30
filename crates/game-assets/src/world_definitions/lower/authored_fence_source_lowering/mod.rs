@@ -96,7 +96,7 @@ fn authored_fence_purchase_button<'index, 'document>(
 }
 
 /// Lowers each concrete original fence binder into the final topology
-/// definition. Named binder children are presentation evidence only; the
+/// definition. Named binder children only describe presentation; the
 /// source inheritance envelope does not survive lowering.
 pub(super) fn bind_authored_fence(
     record: &RecordView<'_, '_>,

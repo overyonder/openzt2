@@ -1,4 +1,4 @@
-//! Loading a persisted canonical grid through the terrain dependency owner.
+//! Loads a saved terrain grid and its dependencies.
 
 use std::io;
 

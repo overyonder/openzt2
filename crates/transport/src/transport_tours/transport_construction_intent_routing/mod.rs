@@ -10,7 +10,7 @@ use openzt2_zoo_state::transport_tours::transport_circuit_types::TransportCircui
 use openzt2_zoo_state::transport_tours::transport_topology_types::AttachTransportStationRequest;
 use openzt2_zoo_state::transport_tours::transport_topology_types::TransportStation;
 
-/// Routes an ordinary committed station into the canonical circuit graph.
+/// Adds a placed station to the circuit graph.
 /// The source placement transaction remains the object owner; this system
 /// emits only the transport mutation established by the authored station kind.
 pub(super) fn attach_committed_transport_stations_to_compatible_or_new_circuits(

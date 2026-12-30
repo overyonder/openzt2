@@ -29,7 +29,7 @@ pub(crate) fn apply_guest_satisfaction_adjustments(
             continue;
         };
         // The message is wellness percentage points; retain its fractional
-        // permille in the canonical component instead of truncating each event.
+        // permille in the component instead of truncating each event.
         satisfaction.add_wellness_q16(adjustment.delta_q16.saturating_mul(10));
     }
 }

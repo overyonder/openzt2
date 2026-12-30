@@ -1,4 +1,4 @@
-//! Shared dependency construction for canonical terrain assets.
+//! Builds dependencies for terrain assets.
 use super::terrain_asset_types_and_borrowing_queries::TerrainAsset;
 use crate::{
     asset_source::AssetArchives,

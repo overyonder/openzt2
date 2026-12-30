@@ -1,4 +1,4 @@
-//! Loaded world-definition asset-set state and borrowing queries over canonical records.
+//! Tracks loaded world-definition assets and provides queries that borrow their records.
 
 use std::{
     collections::BTreeMap,
@@ -350,7 +350,7 @@ impl<'a> WorldDefinitionsView<'a> {
         };
         let rows = &self.assets.get(handle)?.document.staff_requests;
         // Lowering keeps each definition's controllers contiguous, preserving
-        // authored order within that definition. Borrow the canonical rows.
+        // authored order within that definition. Borrow those rows directly.
         let start = rows.partition_point(|row| row.id < definition);
         let end = rows.partition_point(|row| row.id <= definition);
         Some(&rows[start..end])

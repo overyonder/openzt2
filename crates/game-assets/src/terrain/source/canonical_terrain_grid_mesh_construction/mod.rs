@@ -1,4 +1,4 @@
-//! Indexed geometry for a canonical terrain grid.
+//! Builds indexed geometry for a terrain grid.
 
 use super::terrain_chunk_mesh_geometry::{
     terrain_chunk_triangle_indices, terrain_height_field_normals,

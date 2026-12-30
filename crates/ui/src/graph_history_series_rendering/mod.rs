@@ -134,7 +134,7 @@ fn monthly_finance_metric_value(sample: &MonthlyFinance, metric: FinanceMetric) 
     }
 }
 
-// The canonical histories are bounded to 120 entries and UI geometry is f32;
+// Histories are bounded to 120 entries and UI geometry is f32;
 // these conversions cannot lose a player-visible sample position.
 #[allow(clippy::cast_precision_loss)]
 fn render_graph_history_samples<I>(

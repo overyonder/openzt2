@@ -47,7 +47,7 @@ fn failed_save_receiver_cannot_continue_after_a_later_save_for_other_owners() {
         .spawn(OpenLoadSlotCatalogueAfterWorldSnapshotSave)
         .id();
     let foreign_owner = app.world_mut().spawn_empty().id();
-    // Path-bearing handles use the same canonical role selection as projection.
+    // Path-bearing handles use the same UI role selection as projection.
     // This fixture controls the failure/completion messages, not asset-loader timing.
     let save_document = app
         .world()

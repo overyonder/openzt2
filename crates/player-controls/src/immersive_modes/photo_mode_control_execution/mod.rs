@@ -39,7 +39,7 @@ pub(super) fn capture_or_cancel_active_photo_mode(
         return;
     };
     for action_request in action_requests.read() {
-        // The shipped keyboard contract is authored by the active `photomode`
+        // Keyboard controls come from the active `photomode`
         // hotkey document. Device-independent actions remain the native
         // controller path instead of making Enter a second keyboard shutter.
         if action_request.source == ActionSource::KeyboardMouse {

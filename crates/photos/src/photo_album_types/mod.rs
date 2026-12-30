@@ -50,12 +50,12 @@ pub(super) struct PhotoAlbumCapacityPages(pub u32);
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) struct PresentedPhotoCount(pub u32);
 
-/// Presentation reference from an authored exposure row to its canonical
+/// Reference from an authored exposure row to its
 /// photo entity.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct PhotoCameraRollRow(pub Entity);
 
-/// Presentation reference from an authored album-list row to its canonical
+/// Reference from an authored album-list row to its
 /// album entity.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct PhotoAlbumChoiceRow(pub Entity);

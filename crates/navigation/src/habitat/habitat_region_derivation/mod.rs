@@ -171,7 +171,7 @@ fn expand_authored_fence_segments_into_cardinal_habitat_grid_boundaries(
 ) -> Vec<HabitatFenceSegment> {
     let mut result = Vec::new();
     for segment in segments {
-        // Canonical direction makes the cell-boundary raster independent of
+        // Sorting the endpoints makes the cell-boundary raster independent of
         // which way the player drew the fence. This is the habitat's existing
         // whole-cell approximation; rendered and collision geometry stay diagonal.
         let (start, end) = if topology_cell_sort_key(segment.first_topology_node)

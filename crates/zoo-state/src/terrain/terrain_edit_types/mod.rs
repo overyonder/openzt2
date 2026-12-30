@@ -14,7 +14,7 @@ pub struct TerrainChanged {
     pub max: UVec2,
 }
 
-/// Rebuilds presentation from the chunk's current authoritative samples.
+/// Rebuilds presentation from the chunk's current samples.
 #[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TerrainPresentationRestored {
     pub chunk: Entity,

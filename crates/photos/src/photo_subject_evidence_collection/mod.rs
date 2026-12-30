@@ -439,7 +439,7 @@ fn capture_photo_subject_task_evidence_from_resolved_name<'w, 's>(
         ),
     >,
 ) -> PhotoSubjectTaskEvidence {
-    // A missing target definition leaves the task evidence unresolved.
+    // Without a target definition, we cannot tell whether the photo satisfies the task.
     let target_definition = target.and_then(|target| {
         entity_kinds
             .get(target)

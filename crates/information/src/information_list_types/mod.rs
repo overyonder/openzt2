@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 use openzt2_game_data::ui_document::action::information::InformationListCategory;
 
-/// View-local state for an entity multilist. Rows refer directly to canonical
+/// View-local state for an entity multilist. Rows refer directly to
 /// world entities through `InformationEntitySource`.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct InformationEntityListPanel {
@@ -25,7 +25,7 @@ pub(super) enum InformationEntityListSort {
     TotalCapacity { descending: bool },
 }
 
-/// One bounded, frame-local row assembled from canonical ECS components.
+/// One bounded, frame-local row assembled from ECS components.
 /// It carries only the sortable values required by the authored information
 /// list and never becomes another owner of game state.
 #[derive(Clone, Copy)]

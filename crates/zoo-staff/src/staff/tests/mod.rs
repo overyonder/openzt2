@@ -191,7 +191,7 @@ fn authored_keeper_feed_task(
     objects: &[&str],
     priority: i16,
 ) -> BehaviorTask {
-    // `objects` holds post-loading canonical lowercase names, matching what
+    // `objects` holds normalized lowercase names after loading, matching what
     // the behavior source loader stores in `BehaviorTask.objects`.
     BehaviorTask {
         id: AssetId::from_key(unique_identifier),

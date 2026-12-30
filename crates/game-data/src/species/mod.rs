@@ -203,9 +203,9 @@ pub struct SpeciesVariant {
     pub surface_water_locomotion: Option<AnimalSurfaceWaterLocomotion>,
     pub sex: Sex,
     pub life_stage: LifeStage,
-    /// Canonical virtual path of the model asset.
+    /// Normalized virtual path of the model asset.
     pub model: String,
-    /// Canonical actor-manifest animation set for this model.
+    /// Actor-manifest animation set for this model.
     pub model_animation_set: AssetId,
     /// Initial ground locomotion clip selected by the authored behavior set.
     pub initial_animation_clip_asset_key: Option<String>,

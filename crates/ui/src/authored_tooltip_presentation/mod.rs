@@ -247,7 +247,7 @@ fn set_tooltip_text(
                 // A Taffy node with children does not use its own text measure.
                 // Keep floating tooltip text in normal flow so it supplies the
                 // auto-sized parent extent; the absolute skin children then
-                // follow that canonical layout result.
+                // follow the resulting layout.
                 Node::default()
             } else {
                 Node {

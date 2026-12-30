@@ -1131,7 +1131,7 @@ pub(super) fn bind_authored_staff_catalogue(
 /// presentation, and placement target on the abstract species binder. The
 /// concrete sex/life-stage binders are variants and must not each become a
 /// catalogue row. Lowering folds that source inheritance convention into one
-/// canonical species/world-definition identity here.
+/// species/world-definition identity here.
 pub(super) fn bind_authored_animal_catalogue(
     record: &RecordView<'_, '_>,
     resolved_source_records: &[RecordView<'_, '_>],

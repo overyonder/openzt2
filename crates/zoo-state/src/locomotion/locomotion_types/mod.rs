@@ -284,7 +284,7 @@ pub enum NavigationFailure {
 }
 
 /// The navigation index derived from the active terrain during world hydration
-/// and refreshed from authoritative terrain samples after edits.
+/// and refreshed from terrain samples after edits.
 #[derive(Resource, Debug)]
 pub struct ActiveTerrainDerivedNavigationGraph {
     terrain_derived_navigation_graph:
@@ -493,7 +493,7 @@ impl SpatialGrid {
     }
 }
 
-/// Sparse references to canonical fence entities crossed by terrain graph edges.
+/// Sparse references to fence entities crossed by terrain graph edges.
 /// Collision policy and gate state remain owned by their definitions and entities.
 #[derive(Resource, Debug, Default)]
 pub struct NavigationOverlay {

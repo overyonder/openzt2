@@ -173,7 +173,7 @@ impl<'index, 'document> RecordView<'index, 'document> {
         self.has_type_token_inner(token)
     }
 
-    /// Returns the resolved authored type ancestry as canonical flat tokens.
+    /// Returns the resolved type ancestry as a flat list of normalized tokens.
     /// Live lowering uses this to compile consumer indexes; gameplay never receives
     /// the source inheritance graph.
     pub fn type_tokens(&self) -> Vec<String> {

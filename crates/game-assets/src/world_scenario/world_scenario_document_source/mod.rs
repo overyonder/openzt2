@@ -1,4 +1,4 @@
-//! Canonical world documents and the source paths of their asset dependencies.
+//! World documents and the source paths of their asset dependencies.
 
 use super::world_scenario_document_asset_and_dependency_handles::{
     DemandLoadedAssetPath, WorldScenarioDocumentAsset,

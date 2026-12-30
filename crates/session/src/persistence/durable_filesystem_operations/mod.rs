@@ -118,7 +118,7 @@ fn replace_file_and_sync_metadata(source: &Path, destination: &Path) -> io::Resu
         encoded.push(0);
         Ok(encoded)
     };
-    // Canonical parents also give Win32 its extended-length path prefix.
+    // Resolving the parent path also gives Win32 its extended-length path prefix.
     let source = encode_path(&fs::canonicalize(source)?)?;
     let destination_parent = destination
         .parent()

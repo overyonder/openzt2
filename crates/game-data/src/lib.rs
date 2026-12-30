@@ -21,7 +21,7 @@ pub mod ui_document;
 pub mod world_definitions;
 pub mod world_scenario;
 
-/// Stable identity derived from an authored canonical key.
+/// Stable identity derived from a normalized source key.
 #[derive(
     Clone, Copy, Debug, Default, Deserialize, Eq, Hash, Ord, PartialEq, PartialOrd, Serialize,
 )]

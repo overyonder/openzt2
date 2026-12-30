@@ -1,4 +1,4 @@
-//! Shared conversion of behavior action attributes into canonical scalar and identifier values.
+//! Reads scalar values and identifiers from behavior action attributes.
 
 use std::io;
 

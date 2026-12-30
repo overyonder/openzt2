@@ -1,4 +1,4 @@
-//! Archive-precedence scenario asset-set state and borrowing canonical-record queries.
+//! Tracks scenario assets in archive precedence order and provides queries that borrow their records.
 
 use std::collections::BTreeMap;
 

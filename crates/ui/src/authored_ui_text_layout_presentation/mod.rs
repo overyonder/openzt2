@@ -69,7 +69,7 @@ pub(super) fn bind_authored_windows_font_roles_to_available_platform_font_famili
 ///
 /// Bevy deliberately gives `NoWrap` text unbounded layout bounds, so its
 /// horizontal `Justify` cannot observe the UI node's authored width. Preserve
-/// the no-wrap contract and use Bevy's measured glyph run to supply the
+/// `NoWrap` and use Bevy's measured glyph run to supply the
 /// missing horizontal offset instead of changing line breaking or baking
 /// font-specific positions.
 /// Runs after UI post-layout so both the node extent and measured glyph run

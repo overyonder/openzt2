@@ -172,7 +172,7 @@ impl AnimalCandidateFactsItem<'_, '_> {
         })
     }
 
-    /// Canonical wellness uses 0..1000; authored BFAI values are deprivation 0..100.
+    /// Wellness uses 0..1000; BFAI expresses deprivation as 0..100.
     pub(super) fn source_need(&self, name: AssetId) -> Option<(i32, bool)> {
         let needs = [
             self.hunger.0,

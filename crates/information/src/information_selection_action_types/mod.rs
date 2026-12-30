@@ -12,7 +12,7 @@ use openzt2_interface_state::information::entity_selection_types::Inspectable;
 use openzt2_interface_state::information::entity_selection_types::SelectedEntity;
 use openzt2_interface_state::information::entity_selection_types::SelectionRequest;
 
-/// Canonical selection state, world identity queries, and selection and camera
+/// Selection state, world identity queries, and selection and camera
 /// outputs used by authored information-selection actions.
 #[derive(SystemParam)]
 pub(super) struct InformationSelectionActionTargets<'w, 's> {

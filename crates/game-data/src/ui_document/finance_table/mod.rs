@@ -8,10 +8,10 @@ pub struct UiFinanceTableCategoryDefinition {
     pub format: AssetId,
 }
 
-/// Canonical economy fact projected by one authored finance-table row.
+/// Economy value displayed by one authored finance-table row.
 ///
 /// Source category spellings belong to source lowering. Runtime finance UI
-/// borrows one of these closed facts directly from the canonical monthly
+/// reads one of these values directly from the monthly
 /// finance record.
 #[derive(Deserialize, Serialize, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum UiFinanceTableValueSource {

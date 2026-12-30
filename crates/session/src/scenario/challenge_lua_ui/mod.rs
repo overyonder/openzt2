@@ -137,7 +137,7 @@ fn create_challenge_ui_text_node<'scope, 'env: 'scope>(
         "UI_SET_LOCID",
         scope.create_function(move |_, (_, key): (Table, String)| {
             let mut requested = requested.borrow_mut();
-            // Localization entries are keyed by their canonical identifier.
+            // Localization entries use normalized identifiers.
             *field(requested.get_or_insert_with(|| empty_challenge_panel_request(scenario))) = Some(
                 AssetId::from_key(&canonicalize_source_document_record_key(&key)),
             );

@@ -531,7 +531,7 @@ fn status_text(node: &OrderedSourceDocumentNode, status: &str) -> Option<String>
                 .attribute("locid")
                 .or_else(|| value.attribute("overview"))
         })
-        // Localization entries are keyed by their canonical identifier.
+        // Localization entries use normalized identifiers.
         .map(crate::source_document::source_document_semantic_name::canonicalize_source_document_record_key)
 }
 

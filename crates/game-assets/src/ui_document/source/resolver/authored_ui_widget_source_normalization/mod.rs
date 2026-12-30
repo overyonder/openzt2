@@ -1,4 +1,4 @@
-//! Observed authored-widget repairs before canonical UI source parsing.
+//! Repairs known widget source errors before parsing the UI.
 
 use crate::original_game_asset_typo_fixups::is_misspelled_children_wrapper;
 use crate::source_document::ordered_source_document_types::{

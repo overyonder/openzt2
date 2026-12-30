@@ -1,4 +1,4 @@
-//! Observable animal birth and release operation contracts.
+//! Animal birth notifications and release requests and results.
 
 use bevy::prelude::*;
 

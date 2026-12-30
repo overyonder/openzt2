@@ -36,7 +36,7 @@ pub struct PrefabModel {
 #[derive(Component, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct PrefabRenderable;
 
-/// Authoritative material substitutions for one renderable.
+/// Material substitutions for one renderable.
 #[derive(Component, Debug, Clone)]
 pub struct PrefabMaterialOverrides(pub Box<[PrefabMaterialOverride]>);
 

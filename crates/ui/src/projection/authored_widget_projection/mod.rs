@@ -247,7 +247,7 @@ pub(super) fn project_widget(
                 });
             }
         }
-        // The canonical record retains the authored bounds. No drag
+        // The widget record retains the authored bounds. No drag
         // procedure consumes them yet, so do not project an unread ECS copy.
         UiWidgetRecord::Drag { .. } => {}
         UiWidgetRecord::DragCommand {

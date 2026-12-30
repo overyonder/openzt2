@@ -34,7 +34,7 @@ use openzt2_zoo_state::donations::donation_opportunity_types::DonationAcceptor;
 use openzt2_zoo_state::economy::facility_economy_types::ServiceFacility;
 
 /// Sizes the native-created management report lists and binds building rows
-/// directly to their canonical world entities. The report component in the
+/// directly to their world entities. The report component in the
 /// original executable created these rows imperatively; their Bevy equivalent
 /// remains an ordinary typed live collection.
 pub(super) fn request_authored_finance_report_list_row_counts_and_bind_world_subjects(

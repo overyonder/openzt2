@@ -11,7 +11,7 @@ use openzt2_world_state::world_spawn::physical_presentation_state::PhysicalPrese
 use openzt2_world_state::world_spawn::prefab_object_presentation_attachment_projection::PrefabObjectPresentationAttachmentProjection;
 use openzt2_world_state::world_spawn::prefab_presentation_types::PrefabPresentationHydrated;
 
-/// References the canonical selected state; retains only its running clock.
+/// References the selected state; retains only its running clock.
 #[derive(Component)]
 pub(crate) struct PhysicalChildPlayback {
     pub(crate) owner: Entity,

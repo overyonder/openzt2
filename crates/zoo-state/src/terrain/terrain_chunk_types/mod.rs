@@ -19,7 +19,7 @@ pub struct TerrainChunk {
 #[derive(Component, Debug, Clone, PartialEq, Eq)]
 pub struct EditedTerrainSamples {
     pub heights_cm: Box<[i16]>,
-    /// Canonical interleaved R8 terrain blend weights (one byte per authored
+    /// Interleaved R8 terrain blend weights (one byte per authored
     /// biome channel; shipped maps contain up to sixteen channels).
     pub blend_weights: Box<[u8]>,
     pub ground_cover: Box<[u8]>,

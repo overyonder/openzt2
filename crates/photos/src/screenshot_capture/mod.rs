@@ -15,7 +15,7 @@ use super::photo_capture_types::{ScreenshotCaptureFailed, ScreenshotCaptureOwner
 ///
 /// Bevy owns target extraction and GPU readback. The photo system retains only the request
 /// owner on Bevy's short-lived screenshot entity and publishes the resulting
-/// canonical `Image` handle once.
+/// `Image` handle once.
 pub(super) fn begin_requested_camera_screenshot_captures(
     mut requests: MessageReader<CaptureScreenshotRequest>,
     cameras: Query<(&Camera, &RenderTarget)>,

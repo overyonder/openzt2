@@ -836,7 +836,7 @@ pub struct NaturalWaterRegion {
     pub area_m2: f32,
 }
 
-/// Canonical water-cell centres belonging to this region, including surface height.
+/// Water-cell centres belonging to this region, including surface height.
 #[derive(Component, Debug)]
 pub struct NaturalWaterRegionCells {
     pub cell_size_m: f32,

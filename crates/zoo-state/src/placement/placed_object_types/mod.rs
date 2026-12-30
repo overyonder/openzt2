@@ -8,7 +8,7 @@ pub struct PlacedObjectDefinitionReference {
     pub definition: AssetId,
 }
 
-/// Authoritative occupied grid origin and authored orientation for a placed object.
+/// Occupied grid origin and authored orientation for a placed object.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PlacedObjectFootprintOccupancy {
     pub origin: IVec2,

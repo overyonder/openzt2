@@ -63,11 +63,11 @@ pub(crate) fn start_unstarted_authored_behavior_tasks_for_claimed_staff_jobs(
         }
         let Some(document) = behavior_document_assets.get(&behavior_task.document) else {
             // Async asset availability is not cancellation of the care request.
-            // Retry this unstarted assignment when its canonical document is ready.
+            // Retry this unstarted assignment when its document is ready.
             continue;
         };
         // The live asset may have reordered its declarations since selection.
-        // Match its canonical declaration identity in that document, retaining
+        // Match its declaration ID in that document, retaining
         // the same last-declaration precedence as the behavior asset index.
         let selected_task = (0..)
             .map_while(|index| {

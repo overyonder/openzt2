@@ -142,7 +142,7 @@ pub(crate) fn spawn_zoo_camera(
             // adjacent tiles; text retains its independent font smoothing.
             UiAntiAlias::Off,
             // Environment lights are projected into Bevy's physical lux
-            // units. Match that contract with an outdoor camera exposure;
+            // units. Use an outdoor camera exposure to match;
             // Bevy's Blender-calibrated default clips the authored daytime
             // palette and collapses terrain and model contrast.
             Exposure::SUNLIGHT,

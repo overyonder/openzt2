@@ -2,7 +2,7 @@ use bevy::prelude::*;
 use openzt2_game_data::ui_document::action::information::InformationGraphType;
 
 /// Immutable authored graph presentation policy. Series values and labels stay
-/// with their canonical economy, progression, and localization owners.
+/// with the economy, progression, and localization systems.
 #[derive(Component, Debug, Clone, Copy, PartialEq)]
 pub(super) struct UiGraphPresentationPolicy {
     pub(super) graph_type: Option<InformationGraphType>,

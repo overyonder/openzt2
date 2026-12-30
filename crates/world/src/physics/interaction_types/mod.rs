@@ -2,7 +2,7 @@
 
 use bevy::prelude::*;
 
-/// Read-only gameplay predicate derived from Avian's authoritative velocity.
+/// Read-only gameplay predicate derived from Avian's velocity.
 #[derive(Component, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) struct MovingFromAvianLinearVelocity;
 

@@ -280,7 +280,7 @@ pub(super) fn indexed_world_object_target_requirement(
 }
 
 /// Placed objects by every behavior type they answer to, rebuilt when objects
-/// appear or disappear. Live facts are read from the canonical components.
+/// appear or disappear. Read current values from the components themselves.
 #[derive(Default)]
 pub(super) struct WorldObjectTargetTypeIndex {
     targets_by_type: HashMap<AssetId, Vec<Entity>>,
