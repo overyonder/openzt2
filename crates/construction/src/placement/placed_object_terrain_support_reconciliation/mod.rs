@@ -22,6 +22,9 @@ use openzt2_zoo_state::placement::object_placement_definition_queries::select_au
 use openzt2_zoo_state::placement::object_placement_validation::rotate_object_placement_cell_by_quarter_turns;
 use openzt2_zoo_state::placement::object_placement_validation::validate_object_placement_footprint_cells;
 use openzt2_zoo_state::placement::object_placement_validation::ObjectPlacementAuthoritativeFacts;
+use openzt2_zoo_state::placement::object_placement_validation::{
+    lean_toward_terrain_normal, object_placement_yaw,
+};
 use openzt2_zoo_state::placement::placed_object_types::PhysicsMovedPlacedObjectFootprint;
 use openzt2_zoo_state::placement::placed_object_types::PlacedObjectDefinitionReference;
 use openzt2_zoo_state::placement::placed_object_types::PlacedObjectFootprintOccupancy;
@@ -170,6 +173,57 @@ pub(super) fn reconcile_static_placed_object_support_after_terrain_changes(
                 }
             };
             evaluated.write(PlacedObjectTerrainSupportEvaluated { entity, outcome });
+        }
+    }
+}
+
+/// Leans placed objects with the slope under them, up to their authored
+/// `maxTilt`, as the original does with food dishes and crates. Only the
+/// presented lean changes: the yaw, and so the occupied tiles, stay as placed.
+pub(super) fn lean_placed_objects_with_the_terrain_slope(
+    mut changes: MessageReader<TerrainNavigationChanged>,
+    terrain_index: Res<TerrainIndex>,
+    terrain_assets: Res<Assets<TerrainAsset>>,
+    definitions: Res<Assets<WorldDefinitionAsset>>,
+    active_definitions: Res<WorldDefinitions>,
+    chunks: Query<(&TerrainChunk, Option<&EditedTerrainSamples>)>,
+    mut placed: Query<
+        (
+            Ref<PlacedObjectFootprintOccupancy>,
+            &PlacedObjectDefinitionReference,
+            &mut Transform,
+        ),
+        Without<PhysicsMovedPlacedObjectFootprint>,
+    >,
+) {
+    let Some(catalogue) = active_definitions.get(&definitions) else {
+        return;
+    };
+    let terrain_changed = changes.read().count() > 0;
+    for (occupancy, placeable, mut transform) in &mut placed {
+        if !terrain_changed && !occupancy.is_changed() && !transform.is_changed() {
+            continue;
+        }
+        let Some(max_tilt) = catalogue
+            .find_object(placeable.definition)
+            .map(|object| object.terrain_fit_max_tilt_degrees.to_radians())
+            .filter(|max_tilt| *max_tilt > 0.0)
+        else {
+            continue;
+        };
+        let position = transform.translation.xz();
+        let Some(point) = terrain_chunk_at(&terrain_index, position).and_then(|entity| {
+            let (chunk, edited) = chunks.get(entity).ok()?;
+            sample_terrain(chunk, terrain_assets.get(&chunk.asset)?, edited, position)
+        }) else {
+            continue;
+        };
+        let Some(yaw) = object_placement_yaw(transform.rotation) else {
+            continue;
+        };
+        let rotation = lean_toward_terrain_normal(point.normal, max_tilt) * yaw;
+        if !transform.rotation.abs_diff_eq(rotation, 1e-6) {
+            transform.rotation = rotation;
         }
     }
 }

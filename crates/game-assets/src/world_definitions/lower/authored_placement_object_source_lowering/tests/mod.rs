@@ -188,3 +188,28 @@ fn a_ruin_or_stump_can_be_put_down_although_it_has_no_placement_data(
     assert_eq!(tables.document.placeables.len(), 2);
     Ok(())
 }
+
+#[test]
+fn a_food_dish_leans_by_the_largest_max_tilt_among_its_parts(
+) -> Result<(), Box<dyn std::error::Error>> {
+    // As shipped FoodDish_Berries: the dish authors no maxTilt, its food
+    // states author 90, and the original leans the whole dish.
+    let documents = [(
+        "entities/dish.xml",
+        r#"<BFTypedBinder binderType="Dish"><types><entity><food/></entity></types><binder><BFNamedBinder binderName="mainObj"><instance><BFPhysObj><BFGroundFitComponent heightOffset="0.0"/></BFPhysObj></instance></BFNamedBinder><BFNamedBinder binderName="full"><instance><BFPhysObj><BFGroundFitComponent heightOffset="0.0" maxTilt="90"/></BFPhysObj></instance></BFNamedBinder></binder></BFTypedBinder>"#,
+    )]
+    .map(|(path, source)| parse_blue_fang_source_document(AssetPath::new(path), source.as_bytes()))
+    .into_iter()
+    .collect::<Result<Vec<_>, _>>()?;
+    let index = SourceIndex::build(&documents)?;
+    let mut tables = WorldDefinitionLoweringTables::default();
+    bind_authored_placement_object(
+        &index.find("Dish").ok_or("Dish")?,
+        &[],
+        &BTreeMap::new(),
+        &BTreeMap::new(),
+        &mut tables,
+    )?;
+    assert!((tables.document.objects[0].terrain_fit_max_tilt_degrees - 90.0).abs() < f32::EPSILON);
+    Ok(())
+}

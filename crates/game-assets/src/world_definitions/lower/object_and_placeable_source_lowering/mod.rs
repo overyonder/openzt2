@@ -258,6 +258,7 @@ pub(super) fn bind_object(
         terrain_fitted: bool_or(record, &["terrainFitted", "groundFit"], false)?,
         terrain_fit_height_offset_m: 0.0,
         terrain_fit_water_offset_m: None,
+        terrain_fit_max_tilt_degrees: 0.0,
         real_physics_water_impact,
         price_cents: money_cents_i64_or(record, &["priceCents"], &["purchasePrice", "cost"])?,
         upkeep_cents_per_month: number_or(
