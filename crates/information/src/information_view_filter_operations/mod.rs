@@ -65,6 +65,7 @@ mod tests {
 
 /// Applies one view-filter setting to both world visibility and
 /// authored toggle selection.
+#[expect(clippy::needless_pass_by_value)]
 pub(super) fn project_information_view_filters_to_world_entities_and_authored_controls(
     mut commands: Commands,
     filters: Res<InformationViewFilters>,
